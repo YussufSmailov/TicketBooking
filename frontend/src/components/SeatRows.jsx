@@ -29,6 +29,7 @@ function SeatRows({ seats, selectedSeats, onToggle, withAisles }) {
               key={seat.id}
               type="button"
               className={className}
+              disabled={!free && !selected}
               aria-pressed={selected}
               aria-label={free || selected ? `${seat.label}, ${formatPrice(seat.price)}` : `${seat.label}, ${t("taken")}`}
               title={free || selected ? `${seat.label}, ${formatPrice(seat.price)}` : t("Seat taken")}
