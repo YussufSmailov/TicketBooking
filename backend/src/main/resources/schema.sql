@@ -84,6 +84,7 @@ CREATE TABLE bookings (
     status VARCHAR(20) NOT NULL CHECK (status IN ('Pending', 'Confirmed', 'Cancelled'))
 );
 
+CREATE UNIQUE INDEX one_active_booking_per_seat ON bookings (seat_id) WHERE status <> 'Cancelled';
 
 CREATE TABLE payments (
     payment_id SERIAL PRIMARY KEY,
@@ -125,6 +126,7 @@ CREATE TABLE concert_bookings (
     status VARCHAR(20) NOT NULL CHECK (status IN ('Pending', 'Confirmed', 'Cancelled'))
 );
 
+CREATE UNIQUE INDEX one_active_concert_booking_per_seat ON concert_bookings (seat_id) WHERE status <> 'Cancelled';
 
 CREATE TABLE concert_payments (
     payment_id SERIAL PRIMARY KEY,
@@ -173,6 +175,7 @@ CREATE TABLE match_bookings (
     status VARCHAR(20) NOT NULL CHECK (status IN ('Pending', 'Confirmed', 'Cancelled'))
 );
 
+CREATE UNIQUE INDEX one_active_match_booking_per_seat ON match_bookings (seat_id) WHERE status <> 'Cancelled';
 
 CREATE TABLE match_payments (
     payment_id SERIAL PRIMARY KEY,
