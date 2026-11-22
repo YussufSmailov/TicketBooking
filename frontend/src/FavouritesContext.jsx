@@ -69,6 +69,7 @@ export function FavouritesProvider({ children }) {
         setReloadCount((count) => count + 1);
       }
     } catch (e) {
+      setKeys(keys);
       throw e;
     }
   }
