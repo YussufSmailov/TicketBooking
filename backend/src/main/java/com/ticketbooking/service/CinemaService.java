@@ -232,6 +232,7 @@ public class CinemaService {
         return createBookings(List.of(seatId), userEmail).get(0);
     }
 
+    @Transactional
     public List<Booking> createBookings(List<Long> seatIds, String userEmail) {
         SeatSelection.check(seatIds, maxSeats);
         List<Seat> seats = seatRepository.findAllById(seatIds);
