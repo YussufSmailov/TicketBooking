@@ -1,5 +1,18 @@
 # Ticket Booking System
 
+**Lecture:** Thursday 8:00–11:00
+**Team:** 1 — Ticket Booking System
+
+| Student ID | GitHub username | My contribution |
+|---|---|---|
+| 24B031999 | ak1666 | Cinema seat map, concert and sports pages, UI components, documentation |
+| 24B032141 | kanatkyzysabina | Booking interface, admin panel, search and filters, favourites, i18n |
+| 24B032009 | smooth-see | JWT authentication, Spring Security, backend test suite, Mockito fix |
+| 24B032031 | YussufSmailov | Project setup, booking services, email delivery, achievements |
+| 24B031844 | monlaf-sfk | Database schema, seed data, reviews, double-booking prevention |
+
+---
+
 Учебный проект: бронирование билетов в кино, на концерты и на матчи Казахстанской Премьер-Лиги (КПЛ).
 
 - **backend**: Java 25, Spring Boot 3.3.5, Spring Web, Spring Data JPA, Spring Security + JWT (jjwt 0.12.6), Bean Validation, PostgreSQL
@@ -9,7 +22,7 @@
 
 ### 1. База данных
 1. Установите PostgreSQL и создайте базу: `CREATE DATABASE ticket_booking;`
-2. Логин и пароль базы указаны в `backend/src/main/resources/application.properties` (по умолчанию `postgres` / `12345`).
+2. Скопируйте `.env.example` и заполните данные базы. По умолчанию: `postgres` без пароля — см. `.env.example`.
 3. Таблицы и тестовые данные создаются из `schema.sql` и `data.sql` **при каждом запуске backend и тестов**: база каждый раз пересоздаётся.
    Все даты в `data.sql` считаются от текущей даты (`CURRENT_DATE`), поэтому события всегда в будущем.
 4. При остановке backend из базы удаляются все пользователи, кроме админа и Amina Seitkali (вместе с их бронями и отзывами). Отключить: `app.cleanup.remove-users-on-shutdown=false`.
