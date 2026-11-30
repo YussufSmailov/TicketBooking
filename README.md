@@ -12,6 +12,13 @@
 | 24B032031 | YussufSmailov | Backend Developer |
 | 24B031844 | monlaf-sfk | Data / Database |
 
+## Demo Components
+
+- 5 or more functions: Works
+- Multi-language: Works
+- Search: Works
+- Admin panel: Works
+
 ---
 
 Учебный проект: бронирование билетов в кино, на концерты и на матчи Казахстанской Премьер-Лиги (КПЛ).
