@@ -6,11 +6,11 @@
 
 | Student ID | GitHub username | My contribution |
 |---|---|---|
-| 24B031999 | ak1666 | Systems Analysis & Requirements |
-| 24B032141 | kanatkyzysabina | Architecture & Security |
-| 24B032009 | smooth-see | Analytics & Integration |
-| 24B032031 | YussufSmailov | Data & Database |
-| 24B031844 | monlaf-sfk | Application & Development |
+| 24B031999 | ak1666 | Business Analyst / IT Manager |
+| 24B032141 | kanatkyzysabina | UI/UX / Frontend |
+| 24B032009 | smooth-see | Testing / Security |
+| 24B032031 | YussufSmailov | Backend Developer |
+| 24B031844 | monlaf-sfk | Data / Database |
 
 ---
 
