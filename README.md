@@ -1,7 +1,7 @@
 # Ticket Booking System
 
 **Lecture:** Thursday 8:00–11:00
-**Group:** 1 — <GROUP_NAME>
+**Group:** 1
 **Team:** 1 — Ticket Booking System
 
 | Student ID | GitHub username | My contribution |
