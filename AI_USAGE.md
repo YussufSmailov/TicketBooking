@@ -7,10 +7,10 @@ Team 1, Ticket Booking System.
 | --- | --- | --- | --- | --- |
 | 24B031999 (ak1666) | Functional requirements | ChatGPT | Examples of requirements and acceptance criteria. | I selected the requirements that matched our booking process. |
 | 24B031999 (ak1666) | Cinema seat map | Claude | Ideas for seat rows and different seat states. | I adapted the layout to our system and checked the seat display. |
+| 24B031999 (ak1666) | Project diagrams | ChatGPT | Drafts of the ER, use-case and architecture diagrams. | I checked the tables, relationships and functions against our project. |
 | 24B032141 (kanatkyzysabina) | React components | ChatGPT | Examples of React state and component structure. | I adapted the examples to our interface and API. |
 | 24B032141 (kanatkyzysabina) | Search and filters | ChatGPT | Ideas for reusable filter logic. | I checked the filters for different event categories. |
 | 24B032141 (kanatkyzysabina) | Multilingual interface | ChatGPT | Examples of managing language state and translations. | I checked the translations and language changes. |
-| 24B031999 (ak1666) | Project diagrams | ChatGPT | Drafts of the ER, use-case and architecture diagrams. | I checked the tables, relationships and functions against our project. |
 | 24B032009 (smooth-see) | Backend testing | Claude | Examples of unit tests and possible test cases. | I adapted the tests to our services and checked the results. |
 | 24B032009 (smooth-see) | Test compatibility | Claude | An explanation of the Mockito and Byte Buddy error. | I updated the dependency and ran the tests again. |
 | 24B032009 (smooth-see) | Spring Security | Claude | Examples of JWT and role-based access rules. | I checked which endpoints should be public or protected. |
