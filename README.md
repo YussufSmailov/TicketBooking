@@ -19,6 +19,18 @@
 - Search: Works — header search across movies, concerts and matches (`/search`), filters on category pages
 - Admin panel: Works — `/admin` (ADMIN only): add, edit and delete movies, concerts and matches, their showtimes and seat rows
 
+## Project structure
+| Path | What it contains |
+|---|---|
+| `backend/src/main` | source code of the Spring Boot REST API (controllers, services, entities, security) |
+| `backend/src/test` | backend tests (unit, repository, controller, integration) |
+| `frontend/src` | source code of the React web interface |
+| `seed/` | demo data: `schema.sql` and `data.sql` (same as `backend/src/main/resources`) |
+| `docs/` | aim, objectives, competitor analysis, SWOT, use-case, ER and architecture diagrams |
+| `scripts/` | helper script for the deployed demo database |
+| `.env.example` | list of environment variables without real secrets |
+| `AI_USAGE.md` | how the team used AI tools |
+
 ---
 
 Educational project: booking tickets for movies, concerts, and matches of the Kazakhstan Premier League (KPL).
