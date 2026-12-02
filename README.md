@@ -1,16 +1,16 @@
 # Ticket Booking System
 
 **Lecture:** Thursday 8:00–11:00
-**Group:** 1
+**Group:** 1 — <GROUP_NAME>
 **Team:** 1 — Ticket Booking System
 
 | Student ID | GitHub username | My contribution |
 |---|---|---|
-| 24B031999 | ak1666 | Business Analyst / IT Manager |
-| 24B032141 | kanatkyzysabina | UI/UX / Frontend |
-| 24B032009 | smooth-see | Testing / Security |
-| 24B032031 | YussufSmailov | Backend Developer |
-| 24B031844 | monlaf-sfk | Data / Database |
+| 24B031999 | ak1666 | Business Analyst / IT Manager: requirements and acceptance criteria, cinema seat map (`CinemaHall`, `SeatRows`), concert and match pages, project diagrams |
+| 24B032141 | kanatkyzysabina | UI/UX / Frontend: booking interface, admin panel UI, search and filters, favourites, EN/RU/KK languages |
+| 24B032009 | smooth-see | Testing / Security: JWT authentication and access rules, email verification, backend test suite, history page |
+| 24B032031 | YussufSmailov | Backend Developer: project setup, booking services and REST API, payments, ticket emails, achievements, deployment |
+| 24B031844 | monlaf-sfk | Data / Database: PostgreSQL schema and constraints, seed data, double-booking index, reviews and ratings |
 
 ## Demo Components
 
