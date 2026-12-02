@@ -50,7 +50,8 @@ Educational project: booking tickets for movies, concerts, and matches of the Ka
 1. Install PostgreSQL and create the database: `CREATE DATABASE ticket_booking;`
 2. Copy `.env.example` to `.env` and fill in the database details. See `.env.example`.
    Spring Boot does **not** read the `.env` file by itself: export the variables (`DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`) in the terminal before starting the backend (for example `export DB_PASSWORD=...`) or set them in IntelliJ IDEA → Run Configuration → Environment variables.
-   If they are not set, the defaults from `application.properties` are used: local database `ticket_booking`, user `postgres`, no password.
+   If they are not set, the defaults from `application.properties` are used: local database `ticket_booking`, user `postgres`, no password, and a local-only JWT secret.
+   `JWT_SECRET` must be at least 32 characters, otherwise the backend does not start.
 3. Tables and test data are created from `schema.sql` and `data.sql` **every time the backend and tests start**. The database is recreated each time.
    All dates in `data.sql` are calculated from the current date (`CURRENT_DATE`), so events are always in the future.
 4. When the backend stops, all users are deleted from the database except the admin and Amina Seitkali (along with their bookings and reviews). To disable this: `app.cleanup.remove-users-on-shutdown=false`.
