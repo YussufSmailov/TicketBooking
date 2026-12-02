@@ -14,10 +14,10 @@
 
 ## Demo Components
 
-- 5 or more functions: Works
-- Multi-language: Works
-- Search: Works
-- Admin panel: Works
+- 5 or more functions: Works — register and log in (with email code), browse events (movies, concerts, KPL matches), reserve up to 6 seats, demo payment, my tickets, favourites, reviews
+- Multi-language: Works — EN/RU/KK language switcher in the header, the choice is applied to the whole interface
+- Search: Works — header search across movies, concerts and matches (`/search`), filters on category pages
+- Admin panel: Works — `/admin` (ADMIN only): add, edit and delete movies, concerts and matches, their showtimes and seat rows
 
 ---
 
