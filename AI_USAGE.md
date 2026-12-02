@@ -24,3 +24,5 @@ Team 1, Ticket Booking System.
 ## Additional use
 
 ChatGPT also helped prepare draft End-term reports from the project files. The team reviewed the drafts and is responsible for the accuracy of the final reports.
+
+Claude Code (Claude Opus 5.5, an AI coding agent) was used to check the repository against the End-term requirements and to fix the documentation: `.gitignore` (ignore `.env`) and `README.md` (project structure, requirements, Java version, environment variables, team contributions, demo component details). It did not change the application code. The team reviewed these changes in a pull request before merging.
