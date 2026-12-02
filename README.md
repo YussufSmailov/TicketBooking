@@ -21,19 +21,19 @@
 
 ---
 
-Учебный проект: бронирование билетов в кино, на концерты и на матчи Казахстанской Премьер-Лиги (КПЛ).
+Educational project: booking tickets for movies, concerts, and matches of the Kazakhstan Premier League (KPL).
 
 - **backend**: Java 25, Spring Boot 3.3.5, Spring Web, Spring Data JPA, Spring Security + JWT (jjwt 0.12.6), Bean Validation, PostgreSQL
 - **frontend**: React 18, Vite, react-router-dom 6.28.0
 
-## Как запустить
+## How to Run
 
-### 1. База данных
-1. Установите PostgreSQL и создайте базу: `CREATE DATABASE ticket_booking;`
-2. Скопируйте `.env.example` и заполните данные базы. По умолчанию: `postgres` без пароля — см. `.env.example`.
-3. Таблицы и тестовые данные создаются из `schema.sql` и `data.sql` **при каждом запуске backend и тестов**: база каждый раз пересоздаётся.
-   Все даты в `data.sql` считаются от текущей даты (`CURRENT_DATE`), поэтому события всегда в будущем.
-4. При остановке backend из базы удаляются все пользователи, кроме админа и Amina Seitkali (вместе с их бронями и отзывами). Отключить: `app.cleanup.remove-users-on-shutdown=false`.
+### 1. Database
+1. Install PostgreSQL and create the database: `CREATE DATABASE ticket_booking;`
+2. Copy `.env.example` and fill in the database details. Default: `postgres` with no password. See `.env.example`.
+3. Tables and test data are created from `schema.sql` and `data.sql` **every time the backend and tests start**. The database is recreated each time.
+   All dates in `data.sql` are calculated from the current date (`CURRENT_DATE`), so events are always in the future.
+4. When the backend stops, all users are deleted from the database except the admin and Amina Seitkali (along with their bookings and reviews). To disable this: `app.cleanup.remove-users-on-shutdown=false`.
 
 ### 2. Backend
 ```
@@ -42,7 +42,7 @@ mvn spring-boot:run
 ```
 API: http://localhost:8080/api
 
-Тесты: `mvn test` (83 теста). Тесты используют ту же базу `ticket_booking` и пересоздают её.
+Tests: `mvn test` (83 tests). The tests use the same `ticket_booking` database and recreate it.
 
 ### 3. Frontend
 ```
@@ -50,195 +50,196 @@ cd frontend
 npm install
 npm run dev
 ```
-Сайт: http://localhost:5173
+Site: http://localhost:5173
 
-Если backend запущен на другом порту, укажите адрес API:
+If the backend runs on a different port, specify the API address:
 ```
 VITE_API_URL=http://localhost:8099/api npm run dev
 ```
 
-### Настройки в application.properties
-| Ключ | Что это |
+### Settings in application.properties
+| Key | What it is |
 |---|---|
-| `app.jwt.secret` | секрет для подписи JWT (не меньше 32 символов) |
-| `app.jwt.expiration-minutes` | сколько живёт токен (по умолчанию 1440 = сутки) |
-| `app.cors.allowed-origin` | адрес фронтенда для CORS (`http://localhost:5173`) |
-| `app.admin.*` | данные админа, который создаётся при старте |
-| `app.demo-user.*` | пароль для тестового покупателя из `data.sql` |
-| `app.booking.reservation-minutes` | сколько минут место держится без оплаты (10) |
-| `app.booking.max-seats` | сколько мест можно взять в один заказ (6) |
-| `app.verification.code-minutes` | сколько живёт код подтверждения email (15) |
-| `app.verification.resend-seconds` | через сколько секунд можно запросить новый код (60) |
-| `app.verification.max-attempts` | сколько раз можно ошибиться в коде (5) |
+| `app.jwt.secret` | secret used to sign JWT (at least 32 characters) |
+| `app.jwt.expiration-minutes` | how long a token lives (default 1440 = one day) |
+| `app.cors.allowed-origin` | frontend address for CORS (`http://localhost:5173`) |
+| `app.admin.*` | details of the admin account created at startup |
+| `app.demo-user.*` | password for the test customer from `data.sql` |
+| `app.booking.reservation-minutes` | how many minutes a seat is held without payment (10) |
+| `app.booking.max-seats` | how many seats one order can include (6) |
+| `app.verification.code-minutes` | how long an email confirmation code lives (15) |
+| `app.verification.resend-seconds` | how many seconds before a new code can be requested (60) |
+| `app.verification.max-attempts` | how many wrong code entries are allowed (5) |
 
-### Отзывы, избранное, билеты на почту
-- **Отзывы и оценки** может оставить только тот, у кого есть оплаченный билет на это событие (для фильма — на любой его сеанс). Остальные видят отзывы, но не форму.
-- **Избранное**: сердечко на карточке или кнопка «В избранное» на странице события; список — на странице `/favourites` (кнопка «Избранное» в шапке).
-- **Билет на почту**: после успешной оплаты на email покупателя уходит письмо с номером билета, событием, местом и ценой. Письмо отправляется в фоне — если почта недоступна, оплата всё равно проходит, а ошибка пишется в лог.
+### Reviews, favourites, tickets by email
+- **Reviews and ratings** can be left only by someone with a paid ticket for that event (for a movie, for any of its showtimes). Others can see reviews but not the form.
+- **Favourites**: the heart on a card or the "Add to favourites" button on an event page. The list is on the `/favourites` page (the "Favourites" button in the header).
+- **Ticket by email**: after successful payment, an email with the ticket number, event, seat, and price is sent to the customer. The email is sent in the background. If the mail server is unavailable, the payment still goes through, and the error is written to the log.
 
-### Отправка кода подтверждения на email
-При регистрации пользователь получает на почту 6-значный код (а после оплаты — билеты) и входит на сайт только после его ввода.
-**Проще всего — Mailpit** (локальный почтовый ящик, без регистраций и паролей):
+### Sending the confirmation code by email
+When registering, the user receives a 6-digit code by email (and tickets after payment). They can enter the site only after entering the code.
+
+**Easiest option: Mailpit** (a local mailbox, no sign-ups or passwords):
 ```
 brew install mailpit
-mailpit                                   # оставить запущенным
+mailpit                                   # keep it running
 cp backend/mail-local.properties.example backend/mail-local.properties
 ```
-Письма с кодами открываются в браузере на http://localhost:8025. В настоящий ящик они не уходят — для этого нужен вариант 2 в том же файле (Gmail с паролем приложения).
+Emails with codes open in the browser at http://localhost:8025. They are not sent to a real inbox. For that, use option 2 in the same file (Gmail with an app password).
 
-Для настоящей отправки: в `backend/mail-local.properties` раскомментируйте вариант 2 и впишите адрес и пароль приложения.
-Этот файл в `.gitignore` — пароль не попадёт в репозиторий. Backend подхватит его при запуске сам.
+For real sending: in `backend/mail-local.properties`, uncomment option 2 and enter the address and app password.
+This file is in `.gitignore`, so the password will not end up in the repository. The backend loads it automatically on startup.
 
-Другой способ — **переменные окружения**. Пример для Gmail:
+Another option is **environment variables**. Example for Gmail:
 
-1. Включите двухэтапную проверку в аккаунте Google и создайте «Пароль приложения» (Google Account → Безопасность → Пароли приложений).
-2. Запустите backend с переменными:
+1. Turn on two-step verification in your Google account and create an "App password" (Google Account → Security → App passwords).
+2. Start the backend with these variables:
 ```
 export SPRING_MAIL_HOST=smtp.gmail.com
 export SPRING_MAIL_PORT=587
 export SPRING_MAIL_USERNAME=your.address@gmail.com
-export SPRING_MAIL_PASSWORD="xxxx xxxx xxxx xxxx"   # пароль приложения, не обычный пароль
+export SPRING_MAIL_PASSWORD="xxxx xxxx xxxx xxxx"   # app password, not your regular password
 mvn spring-boot:run
 ```
-В IntelliJ IDEA эти переменные указываются в Run Configuration → Environment variables.
+In IntelliJ IDEA, these variables are set in Run Configuration → Environment variables.
 
-**Если `SPRING_MAIL_HOST` не задан**, письмо не отправляется, а код печатается в лог backend строкой
-`Код подтверждения для name@mail.kz: 123456` — так проект можно запустить и проверить без почтового сервера.
-В тестах отправка писем заменена заглушкой.
+**If `SPRING_MAIL_HOST` is not set**, no email is sent. Instead, the code is printed to the backend log as the line
+`Confirmation code for name@mail.kz: 123456`. This lets you run and test the project without a mail server.
+In tests, email sending is replaced with a stub.
 
-## Тестовые аккаунты
-| Роль | Email | Пароль |
+## Test Accounts
+| Role | Email | Password |
 |---|---|---|
-| Администратор | `admin@ticketbooking.kz` | `Admin12345` |
-| Покупатель | `amina@gmail.com` | `Amina12345` |
+| Administrator | `admin@ticketbooking.kz` | `Admin12345` |
+| Customer | `amina@gmail.com` | `Amina12345` |
 
-Админ создаётся при старте backend, если его ещё нет. Новых покупателей можно зарегистрировать на странице `/register`.
+The admin is created when the backend starts, if it doesn't already exist. New customers can register on the `/register` page.
 
-## Тестовые карты
-Оплата ненастоящая: деньги не списываются, полный номер карты и CVV нигде не сохраняются (в базе только последние 4 цифры и бренд). Номер проверяется по алгоритму Луна, срок действия не должен быть в прошлом, CVV — 3 или 4 цифры.
+## Test Cards
+Payments are fake: no money is charged, and the full card number and CVV are never stored (the database keeps only the last 4 digits and the brand). The number is checked with the Luhn algorithm, the expiry date must not be in the past, and the CVV must be 3 or 4 digits.
 
-| Номер | Результат |
+| Number | Result |
 |---|---|
-| `4242 4242 4242 4242` | оплата проходит: бронь Confirmed, место Booked |
-| `4000 0000 0002 0000` | банк отклоняет: оплата Failed, бронь Cancelled, место снова Available |
+| `4242 4242 4242 4242` | payment succeeds: booking Confirmed, seat Booked |
+| `4000 0000 0002 0000` | bank declines: payment Failed, booking Cancelled, seat Available again |
 
-Правило отказа: любая карта, номер которой заканчивается на `0000`. Номер `4000 0000 0000 0000` для отказа не подходит: он не проходит проверку Луна, и сервер ответит 400 «Неверный номер карты». Поэтому для отказа используйте `4000 0000 0002 0000`.
+Decline rule: any card whose number ends in `0000`. The number `4000 0000 0000 0000` does not work for declines: it fails the Luhn check, and the server responds with 400 "Invalid card number". So use `4000 0000 0002 0000` to test declines.
 
-## Как работает бронь
-1. Пользователь входит и выбирает до 6 мест одного события. На каждое место создаётся бронь `Pending`, места становятся `Reserved` на 10 минут.
-2. В окне оплаты можно выбрать сохранённую карту или ввести новую и поставить галочку «Сохранить карту».
-3. Все места заказа оплачиваются одной картой. Карта на `0000` → все оплаты `Failed`, брони `Cancelled`, места `Available`. Иначе → оплаты `Paid`, брони `Confirmed`, места `Booked`, на каждое место свой номер билета.
-4. Задача `@Scheduled` раз в минуту отменяет брони `Pending` старше 10 минут и освобождает места.
-5. Оплаченные билеты видны в личном кабинете с номером электронного билета (`CIN-000123`, `CON-000045`, `KPL-000678`). Свою бронь можно отменить там же.
+## How Booking Works
+1. The user logs in and selects up to 6 seats for one event. A `Pending` booking is created for each seat, and the seats become `Reserved` for 10 minutes.
+2. In the payment window, the user can choose a saved card or enter a new one and tick "Save card".
+3. All seats in an order are paid with one card. Card ending in `0000` → all payments `Failed`, bookings `Cancelled`, seats `Available`. Otherwise → payments `Paid`, bookings `Confirmed`, seats `Booked`, and each seat gets its own ticket number.
+4. A `@Scheduled` task runs once a minute, cancels `Pending` bookings older than 10 minutes, and releases their seats.
+5. Paid tickets appear in the personal account with an electronic ticket number (`CIN-000123`, `CON-000045`, `KPL-000678`). The user can cancel their booking there.
 
-## Эндпоинты
+## Endpoints
 
-Без токена: ответ 401. С токеном покупателя на админский эндпоинт: 403. Ошибки валидации: 400 с полем `errors` по каждому полю.
+Without a token: response 401. With a customer token on an admin endpoint: 403. Validation errors: 400 with an `errors` field for each field.
 
-Заголовок авторизации: `Authorization: Bearer <token>`.
+Authorization header: `Authorization: Bearer <token>`.
 
-### Авторизация и профиль
-| Метод | URL | Доступ | Что делает |
+### Authentication and Profile
+| Method | URL | Access | What it does |
 |---|---|---|---|
-| POST | /api/auth/register | все | регистрация: `fullName`, `email`, `phone`, `password`; отправляет код на email, токен **не** выдаёт; email уже подтверждён → 409. Повторная регистрация неподтверждённого email обновляет данные и шлёт новый код |
-| POST | /api/auth/verify | все | `{ "email", "code" }` → подтверждает email и возвращает `token` и `user`. Неверный/просроченный код → 400 |
-| POST | /api/auth/resend-code | все | `{ "email" }` → новый код; раньше чем через 60 секунд → 429 |
-| POST | /api/auth/login | все | вход, возвращает `token` и `user`; email не подтверждён → 403 `{ "error": "EMAIL_NOT_VERIFIED" }` |
-| GET | /api/me | вошедшие | текущий пользователь из токена |
-| PUT | /api/me | вошедшие | изменить имя и телефон |
-| GET | /api/me/bookings | вошедшие | мои брони кино, концертов и матчей одним списком |
-| PUT | /api/me/bookings/{type}/{id}/cancel | вошедшие | отменить свою бронь (`type`: cinema, concert, sport); чужая → 403 |
-| GET | /api/me/cards | вошедшие | мои карты |
-| POST | /api/me/cards | вошедшие | добавить карту |
-| DELETE | /api/me/cards/{id} | вошедшие | удалить свою карту |
+| POST | /api/auth/register | everyone | registration: `fullName`, `email`, `phone`, `password`; sends a code to the email and does **not** issue a token; email already confirmed → 409. Registering again with an unconfirmed email updates the data and sends a new code |
+| POST | /api/auth/verify | everyone | `{ "email", "code" }` → confirms the email and returns `token` and `user`. Wrong or expired code → 400 |
+| POST | /api/auth/resend-code | everyone | `{ "email" }` → new code; requested sooner than 60 seconds → 429 |
+| POST | /api/auth/login | everyone | login, returns `token` and `user`; email not confirmed → 403 `{ "error": "EMAIL_NOT_VERIFIED" }` |
+| GET | /api/me | logged-in users | current user from the token |
+| PUT | /api/me | logged-in users | change name and phone |
+| GET | /api/me/bookings | logged-in users | my movie, concert, and match bookings in one list |
+| PUT | /api/me/bookings/{type}/{id}/cancel | logged-in users | cancel my booking (`type`: cinema, concert, sport); someone else's → 403 |
+| GET | /api/me/cards | logged-in users | my cards |
+| POST | /api/me/cards | logged-in users | add a card |
+| DELETE | /api/me/cards/{id} | logged-in users | delete my card |
 
-### Главная
-| Метод | URL | Доступ | Что делает |
+### Home
+| Method | URL | Access | What it does |
 |---|---|---|---|
-| GET | /api/home | все | секции: Премьеры, Новинки кино, Концерты, Матчи КПЛ, Скоро |
+| GET | /api/home | everyone | sections: Premieres, New in Cinema, Concerts, KPL Matches, Coming Soon |
 
-### Поиск
-| Метод | URL | Доступ | Что делает |
+### Search
+| Method | URL | Access | What it does |
 |---|---|---|---|
-| GET | /api/search?q=текст | все | поиск по фильмам, концертам и матчам сразу (минимум 2 символа). Без учёта регистра, «ё» = «е», все слова запроса должны найтись |
+| GET | /api/search?q=text | everyone | searches movies, concerts, and matches at once (minimum 2 characters). Case-insensitive, "ё" = "е", all words in the query must match |
 
-### Отзывы и рейтинг
-Оценка от 1 до 5 звёзд и необязательный комментарий. Один пользователь — один отзыв на событие (повторная отправка обновляет его).
-`eventType`: `movie`, `concert`, `match`. У фильмов, концертов и матчей в ответах API есть поля `rating` (средняя оценка) и `reviewCount`.
+### Reviews and Rating
+A rating from 1 to 5 stars and an optional comment. One user gets one review per event (resubmitting updates it).
+`eventType`: `movie`, `concert`, `match`. Movies, concerts, and matches have `rating` (average rating) and `reviewCount` fields in API responses.
 
-| Метод | URL | Доступ | Что делает |
+| Method | URL | Access | What it does |
 |---|---|---|---|
-| GET | /api/reviews/{eventType}/{eventId} | все | средняя оценка, распределение по звёздам и список отзывов (свой — первым, с `mine: true`) |
-| POST | /api/reviews/{eventType}/{eventId} | вошедшие | поставить или изменить оценку: `{ "rating": 5, "comment": "..." }` |
-| DELETE | /api/reviews/{reviewId} | автор или ADMIN | удалить отзыв; чужой → 403 |
+| GET | /api/reviews/{eventType}/{eventId} | everyone | average rating, star breakdown, and list of reviews (own review first, with `mine: true`) |
+| POST | /api/reviews/{eventType}/{eventId} | logged-in users | set or change a rating: `{ "rating": 5, "comment": "..." }` |
+| DELETE | /api/reviews/{reviewId} | author or ADMIN | delete a review; someone else's → 403 |
 
-### Фильтры списков
-Все параметры необязательные, их можно комбинировать. Неверное значение → 400.
+### List Filters
+All parameters are optional and can be combined. An invalid value → 400.
 
-| URL | Параметры |
+| URL | Parameters |
 |---|---|
-| GET /api/cinema/movies | `q` (название, жанр, описание), `genre`, `ageRating`, `minRating`, `minDuration`, `maxDuration` (минуты), `date` (есть сеанс в этот день, `2026-11-20`), `sort`: `rating` (по умолчанию), `title`, `release`, `duration`, `durationDesc` |
-| GET /api/concert/concerts | `q`, `city`, `genre`, `minRating`, `minDuration`, `maxDuration`, `dateFrom`, `dateTo`, `sort`: `date` (по умолчанию), `rating`, `duration`, `durationDesc` |
-| GET /api/sport/matches | `q` (команда, город, стадион, по-русски тоже), `teamId`, `minRating`, `dateFrom`, `dateTo`, `sort`: `date` (по умолчанию), `rating` |
+| GET /api/cinema/movies | `q` (title, genre, description), `genre`, `ageRating`, `minRating`, `minDuration`, `maxDuration` (minutes), `date` (has a showtime on this day, `2026-11-20`), `sort`: `rating` (default), `title`, `release`, `duration`, `durationDesc` |
+| GET /api/concert/concerts | `q`, `city`, `genre`, `minRating`, `minDuration`, `maxDuration`, `dateFrom`, `dateTo`, `sort`: `date` (default), `rating`, `duration`, `durationDesc` |
+| GET /api/sport/matches | `q` (team, city, stadium, Russian works too), `teamId`, `minRating`, `dateFrom`, `dateTo`, `sort`: `date` (default), `rating` |
 
-Пример: `/api/cinema/movies?genre=Мультфильм&maxDuration=110&sort=rating`
+Example: `/api/cinema/movies?genre=Мультфильм&maxDuration=110&sort=rating` (genre "Мультфильм" means "Animation")
 
-### Кино
-| Метод | URL | Доступ | Что делает |
+### Cinema
+| Method | URL | Access | What it does |
 |---|---|---|---|
-| GET | /api/cinema/movies | все | список фильмов с описанием, постером и рейтингом (фильтры — см. выше) |
-| GET | /api/cinema/movies/{id} | все | один фильм |
-| GET | /api/cinema/movies/{id}/sessions | все | сеансы фильма |
-| POST | /api/cinema/movies | ADMIN | добавить фильм |
-| PUT | /api/cinema/movies/{id} | ADMIN | изменить фильм |
-| DELETE | /api/cinema/movies/{id} | ADMIN | удалить фильм |
-| GET | /api/cinema/sessions | все | все сеансы |
-| GET | /api/cinema/sessions/{id} | все | один сеанс |
-| POST | /api/cinema/sessions | ADMIN | добавить сеанс |
-| PUT | /api/cinema/sessions/{id} | ADMIN | изменить сеанс |
-| DELETE | /api/cinema/sessions/{id} | ADMIN | удалить сеанс |
-| GET | /api/cinema/sessions/{id}/seats | все | места на сеанс (номер в формате `ряд-место`, например `3-7`) |
-| POST | /api/cinema/sessions/{id}/seats | ADMIN | добавить ряд мест: `rowNumber`, `seatCount`, `price` |
-| POST | /api/cinema/bookings | вошедшие | забронировать места: `{ "seatIds": [5, 6, 7] }` (до 6 мест одного сеанса) или `{ "seatId": 5 }`; возвращает список броней. Если хоть одно место занято — 409 и не бронируется ни одно |
-| GET | /api/cinema/bookings | ADMIN | все брони кино |
-| PUT | /api/cinema/bookings/{id}/cancel | ADMIN | отменить любую бронь |
+| GET | /api/cinema/movies | everyone | list of movies with description, poster, and rating (filters above) |
+| GET | /api/cinema/movies/{id} | everyone | one movie |
+| GET | /api/cinema/movies/{id}/sessions | everyone | showtimes for a movie |
+| POST | /api/cinema/movies | ADMIN | add a movie |
+| PUT | /api/cinema/movies/{id} | ADMIN | edit a movie |
+| DELETE | /api/cinema/movies/{id} | ADMIN | delete a movie |
+| GET | /api/cinema/sessions | everyone | all showtimes |
+| GET | /api/cinema/sessions/{id} | everyone | one showtime |
+| POST | /api/cinema/sessions | ADMIN | add a showtime |
+| PUT | /api/cinema/sessions/{id} | ADMIN | edit a showtime |
+| DELETE | /api/cinema/sessions/{id} | ADMIN | delete a showtime |
+| GET | /api/cinema/sessions/{id}/seats | everyone | seats for a showtime (number in `row-seat` format, e.g. `3-7`) |
+| POST | /api/cinema/sessions/{id}/seats | ADMIN | add a row of seats: `rowNumber`, `seatCount`, `price` |
+| POST | /api/cinema/bookings | logged-in users | book seats: `{ "seatIds": [5, 6, 7] }` (up to 6 seats for one showtime) or `{ "seatId": 5 }`; returns a list of bookings. If even one seat is taken → 409 and no seats are booked |
+| GET | /api/cinema/bookings | ADMIN | all movie bookings |
+| PUT | /api/cinema/bookings/{id}/cancel | ADMIN | cancel any booking |
 
-### Концерты
-| Метод | URL | Доступ | Что делает |
+### Concerts
+| Method | URL | Access | What it does |
 |---|---|---|---|
-| GET | /api/concert/concerts | все | список концертов |
-| GET | /api/concert/concerts/{id} | все | один концерт |
-| POST / PUT / DELETE | /api/concert/concerts, /api/concert/concerts/{id} | ADMIN | добавить, изменить, удалить |
-| GET | /api/concert/concerts/{id}/seats | все | места по зонам (VIP, Fan zone, Tribune) |
-| POST | /api/concert/concerts/{id}/seats | ADMIN | добавить ряд: `zone`, `rowNumber`, `seatCount`, `price` |
-| POST | /api/concert/bookings | вошедшие | забронировать места `{ "seatIds": [...] }` (до 6 мест одного концерта) |
-| GET | /api/concert/bookings | ADMIN | все брони концертов |
-| PUT | /api/concert/bookings/{id}/cancel | ADMIN | отменить любую бронь |
+| GET | /api/concert/concerts | everyone | list of concerts |
+| GET | /api/concert/concerts/{id} | everyone | one concert |
+| POST / PUT / DELETE | /api/concert/concerts, /api/concert/concerts/{id} | ADMIN | add, edit, delete |
+| GET | /api/concert/concerts/{id}/seats | everyone | seats by zone (VIP, Fan zone, Tribune) |
+| POST | /api/concert/concerts/{id}/seats | ADMIN | add a row: `zone`, `rowNumber`, `seatCount`, `price` |
+| POST | /api/concert/bookings | logged-in users | book seats `{ "seatIds": [...] }` (up to 6 seats for one concert) |
+| GET | /api/concert/bookings | ADMIN | all concert bookings |
+| PUT | /api/concert/bookings/{id}/cancel | ADMIN | cancel any booking |
 
-### Матчи КПЛ
-| Метод | URL | Доступ | Что делает |
+### KPL Matches
+| Method | URL | Access | What it does |
 |---|---|---|---|
-| GET | /api/sport/teams | все | клубы КПЛ |
-| GET | /api/sport/matches | все | список матчей |
-| GET | /api/sport/matches/{id} | все | один матч |
-| POST / PUT / DELETE | /api/sport/matches, /api/sport/matches/{id} | ADMIN | добавить, изменить, удалить |
-| GET | /api/sport/matches/{id}/seats | все | места по секторам (Западная, Восточная, Северная, Южная, VIP) |
-| POST | /api/sport/matches/{id}/seats | ADMIN | добавить ряд: `zone` (сектор), `rowNumber`, `seatCount`, `price` |
-| POST | /api/sport/bookings | вошедшие | забронировать места `{ "seatIds": [...] }` (до 6 мест одного матча) |
-| GET | /api/sport/bookings | ADMIN | все брони матчей |
-| PUT | /api/sport/bookings/{id}/cancel | ADMIN | отменить любую бронь |
+| GET | /api/sport/teams | everyone | KPL clubs |
+| GET | /api/sport/matches | everyone | list of matches |
+| GET | /api/sport/matches/{id} | everyone | one match |
+| POST / PUT / DELETE | /api/sport/matches, /api/sport/matches/{id} | ADMIN | add, edit, delete |
+| GET | /api/sport/matches/{id}/seats | everyone | seats by sector (West, East, North, South, VIP) |
+| POST | /api/sport/matches/{id}/seats | ADMIN | add a row: `zone` (sector), `rowNumber`, `seatCount`, `price` |
+| POST | /api/sport/bookings | logged-in users | book seats `{ "seatIds": [...] }` (up to 6 seats for one match) |
+| GET | /api/sport/bookings | ADMIN | all match bookings |
+| PUT | /api/sport/bookings/{id}/cancel | ADMIN | cancel any booking |
 
-### Оплата
-| Метод | URL | Доступ | Что делает |
+### Payment
+| Method | URL | Access | What it does |
 |---|---|---|---|
-| POST | /api/payments/{type} | владелец броней | оплатить сразу несколько броней одной картой: в теле те же поля + `"bookingIds": [12, 13]`. Ответ: общая сумма `amount`, `bookingIds`, `ticketNumbers` |
-| POST | /api/payments/{type}/{bookingId} | владелец брони | оплатить одну бронь `Pending` (`type`: cinema, concert, sport) |
+| POST | /api/payments/{type} | booking owner | pay for several bookings at once with one card: same body fields + `"bookingIds": [12, 13]`. Response: total `amount`, `bookingIds`, `ticketNumbers` |
+| POST | /api/payments/{type}/{bookingId} | booking owner | pay for one `Pending` booking (`type`: cinema, concert, sport) |
 
-Оплата сохранённой картой:
+Paying with a saved card:
 ```json
 { "cardId": 1 }
 ```
-Оплата новой картой:
+Paying with a new card:
 ```json
 {
   "newCard": { "cardNumber": "4242 4242 4242 4242", "holderName": "AMINA SEITKALI", "expMonth": 12, "expYear": 2030, "cvv": "123" },
@@ -246,44 +247,44 @@ mvn spring-boot:run
 }
 ```
 
-### Пользователи
-| Метод | URL | Доступ | Что делает |
+### Users
+| Method | URL | Access | What it does |
 |---|---|---|---|
-| GET | /api/users | ADMIN | все пользователи |
-| GET | /api/users/{id} | ADMIN | один пользователь |
-| POST | /api/users | ADMIN | добавить пользователя без пароля |
+| GET | /api/users | ADMIN | all users |
+| GET | /api/users/{id} | ADMIN | one user |
+| POST | /api/users | ADMIN | add a user without a password |
 
-## Страницы фронтенда
-| URL | Страница |
+## Frontend Pages
+| URL | Page |
 |---|---|
-| `/` | главная: баннер и карусели рекомендаций |
-| `/cinema`, `/concerts`, `/sport` | списки событий с поиском и фильтрами (рейтинг, длительность, дата, жанр, город, команда); фильтры хранятся в адресе страницы |
-| `/movies/:id` | фильм: описание, постер, сеансы по дням |
-| `/sessions/:id` | схема кинозала, переключатель времени сеансов |
-| `/concerts/:id` | концерт: схема зала со сценой и зонами |
-| `/matches/:id` | матч: схема Центрального стадиона Алматы с секторами |
-| `/login`, `/register` | вход и регистрация |
-| `/verify` | ввод кода из письма, повторная отправка кода |
-| `/search?q=` | поиск по всему сайту (строка поиска в шапке) |
-| `/account` | личный кабинет: Мои билеты, Мои карты, Профиль (только для вошедших) |
-| `/admin` | админка (только для ADMIN) |
-| `*` | страница 404 |
+| `/` | home: banner and recommendation carousels |
+| `/cinema`, `/concerts`, `/sport` | event lists with search and filters (rating, duration, date, genre, city, team); filters are stored in the page address |
+| `/movies/:id` | movie: description, poster, showtimes by day |
+| `/sessions/:id` | cinema hall layout, showtime switcher |
+| `/concerts/:id` | concert: hall layout with stage and zones |
+| `/matches/:id` | match: layout of the Central Stadium of Almaty with sectors |
+| `/login`, `/register` | login and registration |
+| `/verify` | enter the code from the email, resend the code |
+| `/search?q=` | search across the whole site (search bar in the header) |
+| `/account` | personal account: My Tickets, My Cards, Profile (logged-in users only) |
+| `/admin` | admin panel (ADMIN only) |
+| `*` | 404 page |
 
-## Таблицы
-Таблицы кино `users`, `movies`, `sessions`, `seats`, `bookings`, `payments` совпадают со схемой учебного задания. Новые данные лежат в отдельных таблицах со связью 1:1:
-- `user_credentials` — хеш пароля (BCrypt) и роль `CUSTOMER` или `ADMIN`;
-- `movie_details` — описание, постер, жанр, дата выхода, премьера.
+## Tables
+The movie tables `users`, `movies`, `sessions`, `seats`, `bookings`, `payments` match the schema of the course assignment. New data is stored in separate tables with a 1:1 relationship:
+- `user_credentials`: password hash (BCrypt) and role `CUSTOMER` or `ADMIN`;
+- `movie_details`: description, poster, genre, release date, premiere.
 
-Также добавлены `payment_cards`, `concert_payments`, `match_payments`, а у `concerts` и `matches` — колонки `description` и `poster_url`.
+Also added: `payment_cards`, `concert_payments`, `match_payments`, and `description` and `poster_url` columns in `concerts` and `matches`.
 
-Добавлена таблица `reviews` (оценка 1–5, комментарий, одна запись на пользователя и событие), `email_verifications` (хеш кода, срок действия, число попыток),
-у `user_credentials` — `email_verified`, у `concerts` — `duration_min` и `genre`, у `teams` — `logo_url`.
+Added the `reviews` table (rating 1–5, comment, one record per user and event), `email_verifications` (code hash, expiry, number of attempts),
+and in `user_credentials`: `email_verified`; in `concerts`: `duration_min` and `genre`; in `teams`: `logo_url`.
 
-## Контент
-- **Фильмы** — реальные релизы 2026 года. Названия в российском прокате, длительность и даты выхода взяты из Википедии; фильмы, которые ещё не вышли («Голодные игры: Рассвет жатвы», «Мстители: Доктор Дум», «Дюна: Часть третья»), попадают в раздел «Скоро» и продаются в предпродажу на первые дни проката.
-- **Концерты** — реальные артисты (Димаш Кудайберген, Кайрат Нуртас, Роза Рымбаева, А'Студио, Скриптонит, Imanbek, Jah Khalib, MiyaGi & Andy Panda, Макс Корж, Jony) и реальные площадки Алматы и Астаны. Даты, цены и программа концертов — учебные, это не анонсы настоящих концертов.
-- **Матчи** — клубы КПЛ с их настоящими эмблемами; постер матча собирается из эмблем обеих команд на фоне фото стадиона хозяев.
-- **Картинки** лежат в `frontend/public/images` (постеры фильмов, фото артистов, эмблемы, стадионы) и взяты из Википедии / Wikimedia Commons. Используются в учебных целях; постеры фильмов и эмблемы клубов принадлежат их правообладателям.
-- Отзывы в `data.sql` написаны от имени тестовых пользователей, чтобы фильтр по рейтингу было на чём проверить.
+## Content
+- **Movies**: real 2026 releases. Titles are the Russian distribution titles, and runtimes and release dates are taken from Wikipedia. Films not yet released ("The Hunger Games: Sunrise on the Reaping", "Avengers: Doomsday", "Dune: Part Three") appear in the "Coming Soon" section and are sold in pre-sale for their first days of release.
+- **Concerts**: real artists (Dimash Kudaibergen, Kairat Nurtas, Roza Rymbayeva, A'Studio, Skryptonite, Imanbek, Jah Khalib, MiyaGi & Andy Panda, Max Korzh, Jony) and real venues in Almaty and Astana. Dates, prices, and programs for concerts are for training purposes and are not announcements of real concerts.
+- **Matches**: KPL clubs with their real emblems. The match poster is built from the emblems of both teams against a photo of the home team's stadium.
+- **Images** are in `frontend/public/images` (movie posters, artist photos, emblems, stadiums) and are taken from Wikipedia / Wikimedia Commons. They are used for educational purposes. Movie posters and club emblems belong to their copyright holders.
+- Reviews in `data.sql` are written on behalf of test users so that the rating filter has something to check.
 
-Если картинка не загрузилась, показывается градиентная плашка с названием.
+If an image fails to load, a gradient placeholder with the title is shown.
