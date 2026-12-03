@@ -21,7 +21,10 @@ import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest
+@SpringBootTest(properties = {
+        "app.admin.password=test-admin-password-1",
+        "app.demo-user.password=test-demo-password-1"
+})
 @AutoConfigureMockMvc
 abstract class IntegrationTestSupport {
 
