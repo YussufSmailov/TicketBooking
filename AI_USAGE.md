@@ -21,8 +21,3 @@ Team 1, Ticket Booking System.
 | 24B031844 (monlaf-sfk) | Double booking prevention | Claude | Examples of unique indexes and constraints. | I adjusted the index to allow cancelled bookings and checked it in PostgreSQL. |
 | 24B031844 (monlaf-sfk) | Reviews and ratings | Claude | Examples of permission checks and average ratings. | I adapted the logic to our booking and review tables. |
 
-## Additional use
-
-ChatGPT also helped prepare draft End-term reports from the project files. The team reviewed the drafts and is responsible for the accuracy of the final reports.
-
-Claude Code (Claude Opus 5.5, an AI coding agent) was used to check the repository against the End-term requirements and to fix the documentation: `.gitignore` (ignore `.env`) and `README.md` (project structure, requirements, Java version, environment variables, team contributions, demo component details). It did not change the application code. The team reviewed these changes in a pull request before merging.
