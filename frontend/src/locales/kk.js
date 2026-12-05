@@ -561,7 +561,28 @@ const kk = {
   "User not found": "Пайдаланушы табылмады",
   "Wrong email or password": "Пошта немесе құпиясөз қате",
   "You cannot cancel someone else's booking": "Басқаның броньын жоюға болмайды",
-  "You cannot delete someone else's review": "Басқаның пікірін жоюға болмайды"
+  "You cannot delete someone else's review": "Басқаның пікірін жоюға болмайды",
+  "Drag to rotate, scroll to zoom. Click a seat to select, double-click to see the view from it": "Бұру үшін тартыңыз, дөңгелек — жақындату. Шерту — орынды таңдау, екі рет шерту — орыннан көрініс",
+  "Drag to look around · Esc to return to the hall": "Айналаға қарау үшін тартыңыз · Esc — залға оралу",
+  "View from": "Орыннан көрініс:",
+  "Back to hall": "Залға",
+  "View from seat": "Орыннан көрініс",
+  "Select a seat first": "Алдымен орын таңдаңыз",
+  "Reset view": "Зал көрінісі",
+  "Hall mini map": "Залдың шағын картасы",
+  "Hide map": "Картаны жасыру",
+  "Show map": "Зал картасы",
+  "WASD or arrows to walk, drag to look around, click a seat to select · Esc to exit": "WASD немесе көрсеткілер — жүру, тартыңыз — айналаға қарау, орынды шерту — таңдау · Esc — шығу",
+  "Walk around": "Залды аралау",
+  "Walking around the hall": "Залды аралау",
+  "Joystick": "Джойстик",
+  "Full screen": "Толық экран",
+  "Exit full screen": "Толық экраннан шығу",
+  "Your seats": "Сіздің орындарыңыз",
+  "Click a seat in the hall to select it": "Таңдау үшін залдағы орынды басыңыз",
+  "Remove": "Алып тастау",
+  "Total": "Барлығы",
+  "Continue": "Жалғастыру"
 };
 
 export default kk;

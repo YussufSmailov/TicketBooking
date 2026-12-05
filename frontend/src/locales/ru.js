@@ -561,7 +561,28 @@ const ru = {
   "User not found": "Пользователь не найден",
   "Wrong email or password": "Неверная почта или пароль",
   "You cannot cancel someone else's booking": "Нельзя отменить чужую бронь",
-  "You cannot delete someone else's review": "Нельзя удалить чужой отзыв"
+  "You cannot delete someone else's review": "Нельзя удалить чужой отзыв",
+  "Drag to rotate, scroll to zoom. Click a seat to select, double-click to see the view from it": "Тяните для поворота, колесо — приближение. Клик — выбрать место, двойной клик — вид с места",
+  "Drag to look around · Esc to return to the hall": "Тяните, чтобы осмотреться · Esc — вернуться в зал",
+  "View from": "Вид с места:",
+  "Back to hall": "К залу",
+  "View from seat": "Вид с места",
+  "Select a seat first": "Сначала выберите место",
+  "Reset view": "Обзор зала",
+  "Hall mini map": "Мини-карта зала",
+  "Hide map": "Скрыть карту",
+  "Show map": "Карта зала",
+  "WASD or arrows to walk, drag to look around, click a seat to select · Esc to exit": "WASD или стрелки — идти, тяните — осмотреться, клик по месту — выбрать · Esc — выйти",
+  "Walk around": "Прогулка по залу",
+  "Walking around the hall": "Прогулка по залу",
+  "Joystick": "Джойстик",
+  "Full screen": "На весь экран",
+  "Exit full screen": "Выйти из полноэкранного режима",
+  "Your seats": "Ваши места",
+  "Click a seat in the hall to select it": "Нажмите на место в зале, чтобы выбрать его",
+  "Remove": "Убрать",
+  "Total": "Итого",
+  "Continue": "Продолжить"
 };
 
 export default ru;

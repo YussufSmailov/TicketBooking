@@ -20,6 +20,7 @@ import FavouritesPage from "./pages/FavouritesPage";
 import HistoryPage from "./pages/HistoryPage";
 import AchievementsPage from "./pages/AchievementsPage";
 import NotFoundPage from "./pages/NotFoundPage";
+import Demo3DPage from "./pages/Demo3DPage";
 import AdminPage from "./admin/AdminPage";
 import { t } from "./i18n";
 
@@ -61,6 +62,7 @@ function App() {
           <Route path="/favourites" element={<RequireAuth><FavouritesPage /></RequireAuth>} />
           <Route path="/history" element={<RequireAuth><HistoryPage /></RequireAuth>} />
           <Route path="/achievements" element={<RequireAuth><AchievementsPage /></RequireAuth>} />
+          <Route path="/demo-3d" element={<Demo3DPage />} />
           <Route path="/admin" element={<RequireAdmin><AdminPage /></RequireAdmin>} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
