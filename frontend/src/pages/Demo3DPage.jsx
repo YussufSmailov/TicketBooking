@@ -2,7 +2,7 @@ import { useState, lazy, Suspense } from "react";
 import StatusMessage from "../components/StatusMessage";
 import SeatLegend from "../components/SeatLegend";
 
-const CinemaHall3D = lazy(() => import("../components/CinemaHall3D"));
+const Venue3D = lazy(() => import("../components/Venue3D"));
 
 function generateMockSeats() {
   const seats = [];
@@ -50,7 +50,7 @@ function Demo3DPage() {
         {selectedSeats.length > 0 && ` Selected: ${selectedSeats.length}`}
       </p>
       <Suspense fallback={<StatusMessage loading={true} skeleton="block" />}>
-        <CinemaHall3D seats={MOCK_SEATS} selectedSeats={selectedSeats} onToggle={toggleSeat} />
+        <Venue3D venue="cinema" seats={MOCK_SEATS} selectedSeats={selectedSeats} onToggle={toggleSeat} />
       </Suspense>
       {selectedSeats.length > 0 && (
         <div className="booking-form" style={{ marginTop: 16 }}>

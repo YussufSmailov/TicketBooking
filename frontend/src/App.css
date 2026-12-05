@@ -1,25 +1,32 @@
 :root {
-  --paper: #14131c;
-  --card: #1e1c28;
-  --raised: #282534;
-  --line: #34313f;
-  --ink: #ece8e1;
-  --muted: #9d99a9;
-  --taken: #3a3746;
-  --skeleton: #221f2c;
-  --skeleton-shine: #2d2a39;
-  --success-bg: #1a2e23;
+  --paper: #07060b;
+  --card: #100e16;
+  --raised: #17141f;
+  --line: #2a2636;
+  --ink: #f3efe8;
+  --muted: #9a93a8;
+  --taken: #2a2a31;
+  --skeleton: #14121a;
+  --skeleton-shine: #1f1b27;
+  --success-bg: #12261b;
   --success-text: #8fd6a8;
-  --warning-bg: #33291a;
-  --warning-text: #f0c987;
+  --warning-bg: #2b2213;
+  --warning-text: #f5c451;
   --error-text: #ff8f86;
-  --shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
-  --header-bg: rgba(20, 19, 28, 0.88);
-  --footer-bg: #100f17;
-  --accent: #eea23e;
-  --accent-ink: #f2b25a;
-  --on-accent: #1b1206;
-  --font-display: "Unbounded", system-ui, sans-serif;
+  --shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  --header-bg: rgba(7, 6, 11, 0.72);
+  --footer-bg: #050408;
+  --accent: #f5c451;
+  --accent-ink: #f7d27a;
+  --on-accent: #1a1206;
+  --velvet: #a3263a;
+  --glow: rgba(245, 196, 81, 0.35);
+  --font-display: "Bebas Neue", "Oswald", Impact, sans-serif;
+  --glass: rgba(14, 12, 20, 0.72);
+  --glass-line: rgba(255, 255, 255, 0.09);
+  --ghost: rgba(255, 255, 255, 0.06);
+  --ghost-line: rgba(255, 255, 255, 0.14);
+  --gold-grad: linear-gradient(#ffd56e, #d99a1e);
   --gutter: max(24px, calc((100% - 1200px) / 2));
   color-scheme: dark;
 }
@@ -42,29 +49,37 @@
   --shadow: 0 14px 32px rgba(29, 27, 38, 0.12);
   --header-bg: rgba(236, 238, 243, 0.9);
   --footer-bg: #e3e5ec;
-  --accent: #df9022;
-  --accent-ink: #965700;
-  --on-accent: #1b1206;
+  --accent: #e0a92a;
+  --accent-ink: #8a5a00;
+  --on-accent: #1a1206;
+  --velvet: #8c1426;
+  --glow: rgba(224, 169, 42, 0.3);
+  --glass: rgba(255, 255, 255, 0.78);
+  --glass-line: rgba(29, 27, 38, 0.1);
+  --ghost: rgba(29, 27, 38, 0.04);
+  --ghost-line: rgba(29, 27, 38, 0.14);
   color-scheme: light;
 }
 
 .app[data-category="home"],
 .app[data-category="cinema"] {
-  --accent: #e3ad78;
-  --accent-ink: #edc296;
-  --on-accent: #22170d;
+  --accent: #f5c451;
+  --accent-ink: #f7d27a;
+  --on-accent: #1a1206;
 }
 
 .app[data-category="concert"] {
-  --accent: #b8acd9;
-  --accent-ink: #cbc1ea;
-  --on-accent: #1d1830;
+  --accent: #c9a2ff;
+  --accent-ink: #dcc2ff;
+  --on-accent: #1a1030;
+  --glow: rgba(201, 162, 255, 0.35);
 }
 
 .app[data-category="sport"] {
-  --accent: #98c4aa;
-  --accent-ink: #b0d4bf;
-  --on-accent: #13241a;
+  --accent: #7fe0a8;
+  --accent-ink: #a6ecc4;
+  --on-accent: #0b2015;
+  --glow: rgba(127, 224, 168, 0.32);
 }
 
 :root[data-theme="light"] .app[data-category="home"],
@@ -99,7 +114,7 @@ body {
 body {
   background: var(--paper);
   color: var(--ink);
-  font-family: "Golos Text", system-ui, sans-serif;
+  font-family: "Inter", system-ui, sans-serif;
   font-size: 16px;
   line-height: 1.5;
 }
@@ -165,7 +180,7 @@ a {
 }
 
 .logo {
-  font-family: "Unbounded", system-ui, sans-serif;
+  font-family: var(--font-display);
   font-size: 32px;
   font-weight: 700;
   color: var(--accent-ink);
@@ -257,7 +272,7 @@ a {
 }
 
 .page-title {
-  font-family: "Unbounded", system-ui, sans-serif;
+  font-family: var(--font-display);
   font-size: 28px;
   margin: 0 0 16px;
 }
@@ -465,7 +480,7 @@ textarea:focus-visible,
 }
 
 .hero h2 {
-  font-family: "Unbounded", system-ui, sans-serif;
+  font-family: var(--font-display);
   font-size: 28px;
   margin: 0 0 8px;
 }
@@ -522,7 +537,7 @@ textarea:focus-visible,
 
 .carousel-header h3 {
   margin: 0;
-  font-family: "Unbounded", system-ui, sans-serif;
+  font-family: var(--font-display);
   font-size: 20px;
 }
 
@@ -594,7 +609,7 @@ textarea:focus-visible,
   align-items: flex-end;
   padding: 14px;
   color: #ffffff;
-  font-family: "Unbounded", system-ui, sans-serif;
+  font-family: var(--font-display);
   font-size: 16px;
   line-height: 1.25;
   overflow-wrap: anywhere;
@@ -618,7 +633,7 @@ textarea:focus-visible,
 }
 
 .event-page h2 {
-  font-family: "Unbounded", system-ui, sans-serif;
+  font-family: var(--font-display);
   font-size: 28px;
   overflow-wrap: anywhere;
 }
@@ -1016,7 +1031,7 @@ textarea:focus-visible,
 }
 
 .auth-page h2 {
-  font-family: "Unbounded", system-ui, sans-serif;
+  font-family: var(--font-display);
 }
 
 .modal-backdrop {
@@ -1061,7 +1076,7 @@ textarea:focus-visible,
 }
 
 .modal-price {
-  font-family: "Unbounded", system-ui, sans-serif;
+  font-family: var(--font-display);
   font-size: 24px;
   color: var(--accent-ink);
 }
@@ -1213,7 +1228,7 @@ textarea:focus-visible,
 }
 
 .ticket-number {
-  font-family: "Unbounded", system-ui, sans-serif;
+  font-family: var(--font-display);
   font-size: 14px;
   padding: 4px 10px;
   border: 2px dashed var(--line);
@@ -1239,7 +1254,7 @@ textarea:focus-visible,
 }
 
 .admin-page h2 {
-  font-family: "Unbounded", system-ui, sans-serif;
+  font-family: var(--font-display);
 }
 
 .admin-section h3 {
@@ -1543,7 +1558,7 @@ a.rating-badge:hover {
 }
 
 .match-poster-vs {
-  font-family: "Unbounded", system-ui, sans-serif;
+  font-family: var(--font-display);
   font-size: 14px;
   color: #ffc53d;
   letter-spacing: 2px;
@@ -1579,7 +1594,7 @@ a.rating-badge:hover {
 }
 
 .rating-big b {
-  font-family: "Unbounded", system-ui, sans-serif;
+  font-family: var(--font-display);
   font-size: 40px;
   line-height: 1;
 }
@@ -1740,7 +1755,7 @@ a.rating-badge:hover {
 }
 
 .code-input {
-  font-family: "Unbounded", ui-monospace, monospace;
+  font-family: var(--font-display);
   font-size: 26px !important;
   letter-spacing: 10px;
   text-align: center;
@@ -4434,5 +4449,318 @@ h3 {
     border-left: none;
     border-top: 1px solid rgba(255, 255, 255, 0.08);
     padding: 14px 16px;
+  }
+}
+
+/* Cinema theme (CineSeat-inspired) */
+
+body {
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(1100px 520px at 12% -12%, rgba(163, 38, 58, 0.22), transparent 62%),
+    radial-gradient(1000px 520px at 88% -14%, rgba(245, 196, 81, 0.1), transparent 60%);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+}
+
+:root[data-theme="light"] body {
+  background-image:
+    radial-gradient(1100px 520px at 12% -12%, rgba(163, 38, 58, 0.08), transparent 62%),
+    radial-gradient(1000px 520px at 88% -14%, rgba(224, 169, 42, 0.12), transparent 60%);
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  pointer-events: none;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+h1,
+h2,
+.hero h2,
+.carousel-header h3,
+.logo,
+.footer h3,
+.footer h4,
+.footer-column h3,
+.footer-column h4 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-synthesis: none;
+  letter-spacing: 0.02em;
+}
+
+h1 {
+  font-size: clamp(40px, 6vw, 64px);
+  line-height: 1;
+}
+
+h2 {
+  font-size: clamp(30px, 4vw, 44px);
+  line-height: 1.05;
+}
+
+.carousel-header h3 {
+  font-size: 30px;
+}
+
+.logo {
+  font-size: 30px;
+  color: var(--accent);
+  letter-spacing: 0.04em;
+}
+
+.logo-mark {
+  filter: drop-shadow(0 0 10px var(--glow));
+}
+
+.header {
+  background: linear-gradient(rgba(0, 0, 0, 0.7), var(--header-bg));
+  border-bottom: 1px solid var(--glass-line);
+}
+
+.main-nav-active::after {
+  box-shadow: 0 0 12px var(--glow);
+}
+
+.header-search input {
+  background: var(--ghost);
+  border-color: var(--ghost-line);
+  border-radius: 12px;
+}
+
+.header-link:hover,
+.theme-button:hover {
+  background: var(--ghost);
+}
+
+.theme-button {
+  border-color: var(--ghost-line);
+  background: var(--ghost);
+  border-radius: 12px;
+}
+
+.primary-button,
+.cinema-3d-continue {
+  border: none;
+  border-radius: 12px;
+  background: var(--gold-grad);
+  color: var(--on-accent);
+  font-weight: 600;
+  box-shadow: 0 8px 30px -8px var(--glow), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  transition: transform 0.15s, box-shadow 0.15s, filter 0.15s;
+}
+
+.app[data-category="concert"] .primary-button {
+  background: linear-gradient(#dcc2ff, #9f6be8);
+}
+
+.app[data-category="sport"] .primary-button {
+  background: linear-gradient(#a6ecc4, #3fb878);
+}
+
+.primary-button:hover:not(:disabled),
+.cinema-3d-continue:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+  box-shadow: 0 12px 34px -8px var(--glow), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.primary-button:disabled {
+  filter: grayscale(0.6);
+  opacity: 0.5;
+  box-shadow: none;
+}
+
+.secondary-button,
+.icon-button,
+.carousel-buttons .icon-button,
+.cinema-3d-actions button,
+.cinema-3d-minimap-toggle {
+  border: 1px solid var(--ghost-line);
+  border-radius: 12px;
+  background: var(--ghost);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.secondary-button:hover,
+.cinema-3d-actions button:hover:not(:disabled),
+.cinema-3d-minimap-toggle:hover {
+  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--ink);
+}
+
+.session-chip,
+.time-chip,
+.mood-chip,
+.title-chip {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 500;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+
+.session-chip:hover,
+.time-chip:hover,
+.mood-chip:hover {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+.time-chip-active,
+.mood-chip-active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.filter-panel,
+.scheme-box,
+.booking-form,
+.status-box,
+.modal,
+.account-card,
+.ticket-card {
+  border: 1px solid var(--glass-line);
+  border-radius: 16px;
+  background: var(--glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+input,
+select,
+textarea {
+  border-color: var(--ghost-line);
+  background: var(--ghost);
+  color: var(--ink);
+}
+
+.event-card-media {
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px var(--glass-line), 0 18px 40px -18px rgba(0, 0, 0, 0.8);
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+
+.event-card:hover .event-card-media,
+.event-card:focus-visible .event-card-media {
+  transform: translateY(-4px);
+  box-shadow: 0 0 0 1px var(--accent), 0 22px 50px -16px var(--glow);
+}
+
+.event-card-title {
+  font-weight: 600;
+}
+
+.card-rating {
+  background: rgba(7, 6, 11, 0.78);
+  color: var(--accent);
+  backdrop-filter: blur(6px);
+}
+
+.hero {
+  border: 1px solid var(--glass-line);
+  border-radius: 20px;
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.9);
+}
+
+.hero-badge {
+  border: 1px solid var(--ghost-line);
+  background: rgba(7, 6, 11, 0.6);
+  color: var(--accent);
+  backdrop-filter: blur(6px);
+}
+
+.footer {
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.6)), var(--footer-bg);
+  border-top: 1px solid var(--glass-line);
+}
+
+/* Full-screen booking, laid out like CineSeat /book */
+
+.cinema-3d-box.is-fullscreen {
+  display: block;
+  background: #000;
+}
+
+.cinema-3d-box.is-fullscreen .cinema-3d-canvas {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+
+.cinema-3d-box.is-fullscreen .cinema-3d-toolbar {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 3;
+  padding: 16px 20px 40px;
+  background: linear-gradient(rgba(0, 0, 0, 0.7), transparent);
+  pointer-events: none;
+}
+
+.cinema-3d-box.is-fullscreen .cinema-3d-overlay {
+  top: 56px;
+  right: 412px;
+}
+
+.cinema-3d-panel {
+  position: absolute;
+  top: 80px;
+  right: 16px;
+  bottom: 16px;
+  z-index: 3;
+  width: 380px;
+  border: 1px solid var(--glass-line);
+  border-radius: 16px;
+  background: rgba(14, 12, 20, 0.72);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: #f3efe8;
+}
+
+.cinema-3d-panel h3 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 30px;
+  letter-spacing: 0.02em;
+}
+
+.cinema-3d-panel .picked-seat {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--glass-line);
+  border-radius: 12px;
+}
+
+.cinema-3d-continue {
+  margin-top: auto;
+  padding: 12px 20px;
+  font-size: 15px;
+}
+
+.cinema-3d-badge {
+  border: 1px solid var(--glass-line);
+  background: rgba(14, 12, 20, 0.72);
+}
+
+@media (max-width: 1023px) {
+  .cinema-3d-box.is-fullscreen .cinema-3d-overlay {
+    right: 12px;
+  }
+
+  .cinema-3d-panel {
+    top: auto;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    width: auto;
+    max-height: 42vh;
   }
 }

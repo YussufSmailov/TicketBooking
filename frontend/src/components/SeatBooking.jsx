@@ -12,7 +12,7 @@ import { isFree } from "../seats";
 import { plural } from "../format";
 import { t } from "../i18n";
 
-const CinemaHall3D = lazy(() => import("./CinemaHall3D"));
+const Venue3D = lazy(() => import("./Venue3D"));
 
 export const MAX_SEATS = 6;
 
@@ -25,7 +25,7 @@ function SeatBooking({ category, eventId }) {
   const [errorMessage, setErrorMessage] = useState("");
   const [limitMessage, setLimitMessage] = useState("");
   const [inCheckout, setInCheckout] = useState(false);
-  const [view3D, setView3D] = useState(category === "cinema");
+  const [view3D, setView3D] = useState(true);
   const seats = useData(() => getSeats(category, eventId), [category, eventId]);
 
   useEffect(() => {
@@ -95,23 +95,21 @@ function SeatBooking({ category, eventId }) {
       {successMessage && <p className="success" role="status">{successMessage}</p>}
       {errorMessage && <p className="error-box" role="alert">{errorMessage}</p>}
       <p className="muted small">{t("Click seats to select them — up to {n} seats per order. Click again to deselect.", { n: MAX_SEATS })}</p>
-      {category === "cinema" && (
+      <div className="view-toggle">
+        <button type="button" className={view3D ? "view-active" : ""} onClick={() => setView3D(true)}>3D</button>
+        <button type="button" className={!view3D ? "view-active" : ""} onClick={() => setView3D(false)}>2D</button>
+      </div>
+      {view3D ? (
+        <Suspense fallback={<StatusMessage loading={true} skeleton="block" />}>
+          <Venue3D venue={category} seats={seatList} selectedSeats={selectedSeats} onToggle={toggleSeat} />
+        </Suspense>
+      ) : (
         <>
-          <div className="view-toggle">
-            <button type="button" className={view3D ? "view-active" : ""} onClick={() => setView3D(true)}>3D</button>
-            <button type="button" className={!view3D ? "view-active" : ""} onClick={() => setView3D(false)}>2D</button>
-          </div>
-          {view3D ? (
-            <Suspense fallback={<StatusMessage loading={true} skeleton="block" />}>
-              <CinemaHall3D seats={seatList} selectedSeats={selectedSeats} onToggle={toggleSeat} />
-            </Suspense>
-          ) : (
-            <CinemaHall seats={seatList} selectedSeats={selectedSeats} onToggle={toggleSeat} />
-          )}
+          {category === "cinema" && <CinemaHall seats={seatList} selectedSeats={selectedSeats} onToggle={toggleSeat} />}
+          {category === "sport" && <StadiumMap seats={seatList} selectedSeats={selectedSeats} onToggle={toggleSeat} />}
+          {category === "concert" && <ConcertHall seats={seatList} selectedSeats={selectedSeats} onToggle={toggleSeat} />}
         </>
       )}
-      {category === "sport" && <StadiumMap seats={seatList} selectedSeats={selectedSeats} onToggle={toggleSeat} />}
-      {category === "concert" && <ConcertHall seats={seatList} selectedSeats={selectedSeats} onToggle={toggleSeat} />}
       {limitMessage && <p className="error" role="alert">{limitMessage}</p>}
       {selectedSeats.length > 0 && (
         <BookingForm
