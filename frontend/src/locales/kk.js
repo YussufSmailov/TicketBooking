@@ -571,7 +571,18 @@ const kk = {
   "Reset view": "Зал көрінісі",
   "Hall mini map": "Залдың шағын картасы",
   "Hide map": "Картаны жасыру",
-  "Show map": "Зал картасы"
+  "Show map": "Зал картасы",
+  "WASD or arrows to walk, drag to look around, click a seat to select · Esc to exit": "WASD немесе көрсеткілер — жүру, тартыңыз — айналаға қарау, орынды шерту — таңдау · Esc — шығу",
+  "Walk around": "Залды аралау",
+  "Walking around the hall": "Залды аралау",
+  "Joystick": "Джойстик",
+  "Full screen": "Толық экран",
+  "Exit full screen": "Толық экраннан шығу",
+  "Your seats": "Сіздің орындарыңыз",
+  "Click a seat in the hall to select it": "Таңдау үшін залдағы орынды басыңыз",
+  "Remove": "Алып тастау",
+  "Total": "Барлығы",
+  "Continue": "Жалғастыру"
 };
 
 export default kk;

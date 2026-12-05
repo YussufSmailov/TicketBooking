@@ -571,7 +571,18 @@ const ru = {
   "Reset view": "Обзор зала",
   "Hall mini map": "Мини-карта зала",
   "Hide map": "Скрыть карту",
-  "Show map": "Карта зала"
+  "Show map": "Карта зала",
+  "WASD or arrows to walk, drag to look around, click a seat to select · Esc to exit": "WASD или стрелки — идти, тяните — осмотреться, клик по месту — выбрать · Esc — выйти",
+  "Walk around": "Прогулка по залу",
+  "Walking around the hall": "Прогулка по залу",
+  "Joystick": "Джойстик",
+  "Full screen": "На весь экран",
+  "Exit full screen": "Выйти из полноэкранного режима",
+  "Your seats": "Ваши места",
+  "Click a seat in the hall to select it": "Нажмите на место в зале, чтобы выбрать его",
+  "Remove": "Убрать",
+  "Total": "Итого",
+  "Continue": "Продолжить"
 };
 
 export default ru;

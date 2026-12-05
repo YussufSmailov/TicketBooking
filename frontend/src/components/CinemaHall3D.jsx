@@ -1,7 +1,10 @@
 import { useRef, useState, useMemo, useCallback, useEffect } from "react";
-import { Canvas } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { CameraControls } from "@react-three/drei";
-import { EffectComposer, Bloom } from "@react-three/postprocessing";
+import { EffectComposer, Bloom, ToneMapping, Vignette } from "@react-three/postprocessing";
+import { ToneMappingMode } from "postprocessing";
+import { RectAreaLightUniformsLib } from "three/examples/jsm/lights/RectAreaLightUniformsLib.js";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import CameraControlsImpl from "camera-controls";
 import * as THREE from "three";
 import { groupSeatsByRow, isFree } from "../seats";
@@ -12,89 +15,152 @@ import SeatLegend from "./SeatLegend";
 const SEAT_W = 0.6;
 const SEAT_GAP = 0.08;
 const ROW_DEPTH = 1.1;
-const ROW_RISE = 0.28;
+const ROW_RISE = 0.34;
 const AISLE_W = 1.2;
 
-function getColors() {
-  const root = getComputedStyle(document.documentElement);
-  const scheme = root.getPropertyValue("color-scheme").trim();
-  const dark = scheme !== "light";
-  return {
-    dark,
-    available: dark ? "#c83030" : "#b03025",
-    selected: root.getPropertyValue("--accent").trim() || "#eea23e",
-    taken: dark ? "#3a3450" : "#a0a4ac",
-    seatBase: dark ? "#2a2438" : "#555",
-    floor: dark ? "#2a2438" : "#c0bcc8",
-    stepFace: dark ? "#342e48" : "#a0a0b0",
-    wall: dark ? "#0a0814" : "#c8c5d0",
-    ceiling: dark ? "#060412" : "#d8d5e0",
-    screen: "#e8e4dc",
-    screenGlow: dark ? "#6688bb" : "#7788aa",
-    aisleLed: dark ? "#ff6600" : "#cc8830",
-    bg: dark ? "#020108" : "#b0adb8",
-    fog: dark ? "#020108" : "#b0adb8",
-    curtain: dark ? "#5a0e1c" : "#903040",
-    exitSign: "#22cc44",
-  };
+RectAreaLightUniformsLib.init();
+
+const ROOM_H = 10.5;
+const SCREEN_H = 6;
+const SCREEN_BOTTOM = 1.4;
+const HOUSE = { overview: 0.7, walk: 0.6, seat: 0.22 };
+const LED = new THREE.Color(2.4, 1.3, 0.35);
+const SCONCE = new THREE.Color(2.2, 1.4, 0.7);
+const RING = new THREE.Color(2.4, 1.7, 0.5);
+const BULB = new THREE.Color(6, 6, 7);
+
+const COLORS = {
+  available: "#a3263a",
+  hover: "#ff9a6a",
+  selected: "#f5c451",
+  taken: "#2a2a31",
+  frame: "#1b1a1f",
+  bg: "#030305",
+};
+
+const SEAT_GEO = {
+  cushion: new RoundedBoxGeometry(0.5, 0.13, 0.48, 3, 0.05),
+  back: new RoundedBoxGeometry(0.5, 0.7, 0.13, 3, 0.05),
+  arm: new RoundedBoxGeometry(0.07, 0.06, 0.5, 2, 0.025),
+  post: new THREE.BoxGeometry(0.05, 0.32, 0.08),
+  plinth: new THREE.BoxGeometry(0.44, 0.34, 0.3),
+  ring: new THREE.RingGeometry(0.4, 0.55, 40),
+};
+const FRAME_MAT = new THREE.MeshStandardMaterial({ color: COLORS.frame, roughness: 0.45, metalness: 0.35 });
+const noRaycast = () => null;
+
+function canvasTexture(w, h, draw) {
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  draw(c.getContext("2d"), w, h);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
 }
 
-function SeatChair({ color, baseColor, hovered, emissiveColor }) {
-  const cushion = useMemo(() => new THREE.Color(color), [color]);
-  const arm = useMemo(() => new THREE.Color(baseColor), [baseColor]);
-  const emissive = useMemo(() => new THREE.Color(emissiveColor || color), [emissiveColor, color]);
-  const scale = hovered ? 1.08 : 1;
-  const ei = hovered ? 0.8 : 0.45;
+function makeCarpet() {
+  const tex = canvasTexture(512, 512, (ctx, w, h) => {
+    ctx.fillStyle = "#151026";
+    ctx.fillRect(0, 0, w, h);
+    const img = ctx.getImageData(0, 0, w, h);
+    for (let i = 0; i < img.data.length; i += 4) {
+      const n = (Math.random() - 0.5) * 18;
+      img.data[i] += n;
+      img.data[i + 1] += n;
+      img.data[i + 2] += n;
+    }
+    ctx.putImageData(img, 0, 0);
+    const palette = ["#3b2a78", "#7a2350", "#c9963a", "#23476b"];
+    for (let i = 0; i < 140; i++) {
+      ctx.fillStyle = palette[i % palette.length];
+      ctx.globalAlpha = 0.55;
+      const x = Math.random() * w;
+      const y = Math.random() * h;
+      const s = 4 + Math.random() * 10;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(Math.random() * Math.PI);
+      if (i % 3 === 0) {
+        ctx.fillRect(-s / 2, -s / 6, s, s / 3);
+      } else {
+        ctx.beginPath();
+        ctx.arc(0, 0, s / 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+  });
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.anisotropy = 8;
+  return tex;
+}
 
+function makePanelTexture() {
+  const tex = canvasTexture(128, 256, (ctx, w, h) => {
+    ctx.fillStyle = "#8a8590";
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = "rgba(0,0,0,0.35)";
+    for (let y = 0; y < h; y += 8) ctx.fillRect(0, y, w, 1);
+    ctx.fillStyle = "rgba(255,255,255,0.12)";
+    for (let x = 0; x < w; x += 16) ctx.fillRect(x, 0, 1, h);
+  });
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(3, 6);
+  return tex;
+}
+
+function makeGlowTexture() {
+  return canvasTexture(64, 128, (ctx, w, h) => {
+    const img = ctx.createImageData(w, h);
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const v = 1 - y / h;
+        const spread = 0.15 + 0.85 * (y / h);
+        const dx = Math.abs(x / w - 0.5) * 2;
+        const a = Math.max(0, 1 - dx / spread) * v * v;
+        const i = (y * w + x) * 4;
+        img.data[i] = 255;
+        img.data[i + 1] = 255;
+        img.data[i + 2] = 255;
+        img.data[i + 3] = a * 255;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+  });
+}
+
+function SeatChair({ color, selected }) {
   return (
-    <group scale={scale} rotation={[0, Math.PI, 0]}>
-      <mesh position={[0, 0.06, 0]}>
-        <cylinderGeometry args={[0.08, 0.12, 0.12, 8]} />
-        <meshStandardMaterial color={arm} roughness={0.4} metalness={0.6} />
+    <group>
+      <mesh geometry={SEAT_GEO.plinth} material={FRAME_MAT} position={[0, 0.17, 0.02]} />
+      <mesh geometry={SEAT_GEO.cushion} position={[0, 0.42, 0]}>
+        <meshStandardMaterial color={color} roughness={0.85} />
       </mesh>
-      <mesh position={[0, 0.16, 0]} castShadow>
-        <boxGeometry args={[SEAT_W * 0.82, 0.06, 0.44]} />
-        <meshStandardMaterial color={arm} roughness={0.5} metalness={0.4} />
+      <mesh geometry={SEAT_GEO.back} position={[0, 0.83, 0.26]} rotation={[0.12, 0, 0]}>
+        <meshStandardMaterial color={color} roughness={0.85} />
       </mesh>
-      <mesh position={[0, 0.24, 0.02]} castShadow>
-        <boxGeometry args={[SEAT_W * 0.72, 0.1, 0.38]} />
-        <meshStandardMaterial color={cushion} emissive={emissive} emissiveIntensity={ei} roughness={0.92} />
-      </mesh>
-      <mesh position={[0, 0.52, -0.18]} castShadow>
-        <boxGeometry args={[SEAT_W * 0.82, 0.52, 0.05]} />
-        <meshStandardMaterial color={cushion} emissive={emissive} emissiveIntensity={ei * 0.7} roughness={0.8} />
-      </mesh>
-      <mesh position={[0, 0.52, -0.14]} castShadow>
-        <boxGeometry args={[SEAT_W * 0.68, 0.44, 0.04]} />
-        <meshStandardMaterial color={cushion} emissive={emissive} emissiveIntensity={ei} roughness={0.92} />
-      </mesh>
-      <mesh position={[-SEAT_W * 0.4, 0.34, -0.04]}>
-        <boxGeometry args={[0.045, 0.05, 0.4]} />
-        <meshStandardMaterial color={arm} roughness={0.35} metalness={0.5} />
-      </mesh>
-      <mesh position={[-SEAT_W * 0.4, 0.38, -0.04]}>
-        <boxGeometry args={[0.065, 0.02, 0.42]} />
-        <meshStandardMaterial color={arm} roughness={0.3} metalness={0.55} />
-      </mesh>
-      <mesh position={[SEAT_W * 0.4, 0.34, -0.04]}>
-        <boxGeometry args={[0.045, 0.05, 0.4]} />
-        <meshStandardMaterial color={arm} roughness={0.35} metalness={0.5} />
-      </mesh>
-      <mesh position={[SEAT_W * 0.4, 0.38, -0.04]}>
-        <boxGeometry args={[0.065, 0.02, 0.42]} />
-        <meshStandardMaterial color={arm} roughness={0.3} metalness={0.55} />
-      </mesh>
-      <mesh position={[SEAT_W * 0.4, 0.4, 0.14]}>
-        <cylinderGeometry args={[0.04, 0.035, 0.05, 8]} />
-        <meshStandardMaterial color={arm} roughness={0.35} metalness={0.5} />
-      </mesh>
+      {[-1, 1].map((side) => (
+        <group key={side} position={[side * 0.29, 0, 0.02]}>
+          <mesh geometry={SEAT_GEO.post} material={FRAME_MAT} position={[0, 0.4, 0.12]} />
+          <mesh geometry={SEAT_GEO.arm} material={FRAME_MAT} position={[0, 0.6, 0]} />
+        </group>
+      ))}
+      {selected && (
+        <mesh geometry={SEAT_GEO.ring} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.015, 0]} raycast={noRaycast}>
+          <meshBasicMaterial color={RING} transparent opacity={0.9} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
+        </mesh>
+      )}
     </group>
   );
 }
 
-function Seat({ seat, selected, taken, colors, onToggle, onView, onHover, onOut }) {
+function Seat({ seat, selected, taken, onToggle, onView, onHover, onOut }) {
   const [hov, setHov] = useState(false);
-  const color = selected ? colors.selected : taken ? colors.taken : colors.available;
+  const color = selected ? COLORS.selected : taken ? COLORS.taken : hov ? COLORS.hover : COLORS.available;
 
   const over = useCallback((e) => {
     e.stopPropagation();
@@ -114,6 +180,7 @@ function Seat({ seat, selected, taken, colors, onToggle, onView, onHover, onOut 
 
   const click = useCallback((e) => {
     e.stopPropagation();
+    if (e.delta > 4) return;
     if (!taken || selected) onToggle(seat);
   }, [seat, taken, selected, onToggle]);
 
@@ -124,22 +191,13 @@ function Seat({ seat, selected, taken, colors, onToggle, onView, onHover, onOut 
 
   return (
     <group position={seat._pos} onPointerOver={over} onPointerOut={out} onClick={click} onDoubleClick={dbl}>
-      <SeatChair
-        color={color}
-        baseColor={colors.seatBase}
-        hovered={hov && !taken}
-        emissiveColor={taken ? "#000000" : selected ? colors.selected : colors.available}
-      />
+      <SeatChair color={color} selected={selected} />
     </group>
   );
 }
 
-function ScreenPanel({ width, colors }) {
-  const screenTex = useMemo(() => {
-    const c = document.createElement("canvas");
-    c.width = 2048;
-    c.height = 1024;
-    const ctx = c.getContext("2d");
+function makeScreenTexture() {
+  const tex = canvasTexture(2048, 1024, (ctx) => {
     const grad = ctx.createLinearGradient(0, 0, 0, 1024);
     grad.addColorStop(0, "#0b1030");
     grad.addColorStop(0.35, "#2a2a78");
@@ -158,25 +216,13 @@ function ScreenPanel({ width, colors }) {
     ctx.fillRect(0, 400, 2048, 624);
 
     for (let i = 0; i < 300; i++) {
-      const sx = Math.random() * 2048;
-      const sy = Math.random() * 600;
-      const r = Math.random() * 2 + 0.4;
       ctx.fillStyle = `rgba(255,255,255,${Math.random() * 0.7 + 0.3})`;
       ctx.beginPath();
-      ctx.arc(sx, sy, r, 0, Math.PI * 2);
+      ctx.arc(Math.random() * 2048, Math.random() * 600, Math.random() * 2 + 0.4, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    const moonGrad = ctx.createRadialGradient(1500, 350, 20, 1500, 350, 80);
-    moonGrad.addColorStop(0, "rgba(200,220,255,0.5)");
-    moonGrad.addColorStop(0.5, "rgba(100,140,220,0.15)");
-    moonGrad.addColorStop(1, "rgba(50,80,160,0)");
-    ctx.fillStyle = moonGrad;
-    ctx.beginPath();
-    ctx.arc(1500, 350, 80, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = "rgba(220,230,255,0.7)";
+    ctx.fillStyle = "rgba(220,230,255,0.8)";
     ctx.beginPath();
     ctx.arc(1500, 350, 30, 0, Math.PI * 2);
     ctx.fill();
@@ -186,8 +232,7 @@ function ScreenPanel({ width, colors }) {
       ctx.beginPath();
       ctx.moveTo(0, 1024);
       for (let x = 0; x <= 2048; x += 16) {
-        const y = base - Math.abs(Math.sin(x * freq) * amp + Math.sin(x * freq * 2.7) * amp * 0.4);
-        ctx.lineTo(x, y);
+        ctx.lineTo(x, base - Math.abs(Math.sin(x * freq) * amp + Math.sin(x * freq * 2.7) * amp * 0.4));
       }
       ctx.lineTo(2048, 1024);
       ctx.fill();
@@ -195,268 +240,336 @@ function ScreenPanel({ width, colors }) {
     ridge(830, 140, 0.004, "#3a2050");
     ridge(900, 90, 0.007, "#1c1028");
     ridge(960, 50, 0.012, "#0a0612");
+  });
+  // BackSide on cylinder mirrors U
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.repeat.x = -1;
+  return tex;
+}
 
-    const t = new THREE.CanvasTexture(c);
-    t.colorSpace = THREE.SRGBColorSpace;
-    // BackSide on cylinder mirrors U
-    t.wrapS = THREE.RepeatWrapping;
-    t.repeat.x = -1;
-    return t;
-  }, []);
-
-  const radius = 22;
-  const height = 5.0;
+function ScreenPanel({ width }) {
+  const screenTex = useMemo(makeScreenTexture, []);
+  const radius = 45;
   const arc = width / radius;
+  const cy = SCREEN_BOTTOM + SCREEN_H / 2;
 
   return (
     <group>
-      <mesh position={[0, 0.4 + height / 2, radius]}>
-        <cylinderGeometry args={[radius, radius, height, 64, 1, true, Math.PI - arc / 2, arc]} />
+      <mesh position={[0, cy, -0.25]}>
+        <planeGeometry args={[width + 0.6, SCREEN_H + 0.6]} />
+        <meshBasicMaterial color="#000000" />
+      </mesh>
+      <mesh position={[0, cy, radius]}>
+        <cylinderGeometry args={[radius, radius, SCREEN_H, 64, 1, true, Math.PI - arc / 2, arc]} />
         <meshBasicMaterial map={screenTex} side={THREE.BackSide} toneMapped={false} />
       </mesh>
-      <pointLight position={[0, 3, 3]} intensity={10} color="#c79ab8" distance={40} decay={1.5} />
-      <pointLight position={[-width * 0.3, 2.5, 3]} intensity={4} color="#8a7ac0" distance={30} decay={1.5} />
-      <pointLight position={[width * 0.3, 2.5, 3]} intensity={4} color="#8a7ac0" distance={30} decay={1.5} />
+      <rectAreaLight
+        position={[0, cy, 0.6]}
+        rotation={[0, Math.PI, 0]}
+        width={width}
+        height={SCREEN_H}
+        intensity={2.5}
+        color="#a58ad8"
+      />
     </group>
   );
 }
 
-function ProjectorBeam({ depth }) {
-  const beamRef = useRef();
-
-  const beamGeo = useMemo(() => {
-    const geo = new THREE.ConeGeometry(2.5, depth * 0.85, 16, 1, true);
-    return geo;
-  }, [depth]);
-
-  return (
-    <group position={[0, 13.2, depth * 0.5]} rotation={[Math.PI / 2 + 0.15, 0, 0]}>
-      <mesh geometry={beamGeo} ref={beamRef}>
-        <meshBasicMaterial
-          color="#8899cc"
-          transparent
-          opacity={0.015}
-          side={THREE.DoubleSide}
-          blending={THREE.AdditiveBlending}
-          depthWrite={false}
-          toneMapped={false}
-        />
-      </mesh>
-    </group>
-  );
-}
-
-function Room({ width, depth, colors }) {
-  const hw = width / 2 + 2;
-  const h = 14;
-  const wallDepth = depth + 12;
+function ProjectorBeam({ depth, screenWidth }) {
+  const { geo, position, quaternion } = useMemo(() => {
+    const from = new THREE.Vector3(0, ROOM_H - 1.8, depth + 5.85);
+    const to = new THREE.Vector3(0, SCREEN_BOTTOM + SCREEN_H / 2, 0);
+    const dir = from.clone().sub(to);
+    const len = dir.length();
+    const g = new THREE.ConeGeometry(screenWidth * 0.42, len, 32, 1, true);
+    const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+    return { geo: g, position: from.clone().add(to).multiplyScalar(0.5), quaternion: q };
+  }, [depth, screenWidth]);
 
   return (
     <group>
-      <mesh position={[-hw, h / 2, wallDepth / 2 - 2]}>
-        <boxGeometry args={[0.15, h, wallDepth]} />
-        <meshBasicMaterial color={colors.wall} />
+      <mesh geometry={geo} position={position} quaternion={quaternion} raycast={noRaycast}>
+        <meshBasicMaterial color="#b9a6ff" transparent opacity={0.012} side={THREE.DoubleSide} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
       </mesh>
-      <mesh position={[hw, h / 2, wallDepth / 2 - 2]}>
-        <boxGeometry args={[0.15, h, wallDepth]} />
-        <meshBasicMaterial color={colors.wall} />
+      <mesh position={[0, ROOM_H - 1.8, depth + 5.88]}>
+        <boxGeometry args={[1.2, 0.8, 0.1]} />
+        <meshBasicMaterial color="#020203" />
       </mesh>
-      <mesh position={[0, h / 2, depth + 6]}>
-        <boxGeometry args={[hw * 2 + 0.3, h, 0.15]} />
-        <meshBasicMaterial color={colors.wall} />
+      <mesh position={[0, ROOM_H - 1.8, depth + 5.8]}>
+        <sphereGeometry args={[0.12, 16, 16]} />
+        <meshBasicMaterial color={BULB} toneMapped={false} />
       </mesh>
-      <mesh position={[0, h, wallDepth / 2 - 2]}>
-        <boxGeometry args={[hw * 2 + 0.3, 0.1, wallDepth]} />
-        <meshBasicMaterial color={colors.ceiling} />
-      </mesh>
+    </group>
+  );
+}
 
+function Room({ width, depth, sconceMat }) {
+  const hw = width / 2 + 2;
+  const zStart = -0.4;
+  const zEnd = depth + 6;
+  const len = zEnd - zStart;
+  const panelTex = useMemo(makePanelTexture, []);
+
+  const panels = useMemo(() => {
+    const list = [];
+    for (let z = 1.2, i = 0; z < zEnd - 0.8; z += 1.6, i++) list.push({ z, i });
+    return list;
+  }, [zEnd]);
+
+  return (
+    <group>
       {[-1, 1].map((side) => (
         <group key={side}>
-          {[0.25, 0.5, 0.75].map((frac) => (
-            <mesh key={frac} position={[side * (hw - 0.3), 8, depth * frac]}>
-              <boxGeometry args={[0.6, 0.08, 0.08]} />
-              <meshBasicMaterial color="#332244" toneMapped={false} />
-            </mesh>
+          <mesh position={[side * hw, ROOM_H / 2, zStart + len / 2]}>
+            <boxGeometry args={[0.1, ROOM_H, len]} />
+            <meshStandardMaterial color="#16131d" roughness={1} />
+          </mesh>
+          {panels.map(({ z, i }) => (
+            <group key={z}>
+              <mesh position={[side * (hw - 0.1), 4.0, z]}>
+                <boxGeometry args={[0.1, 5.6, 1.4]} />
+                <meshStandardMaterial color={i % 2 ? "#33182a" : "#2a1e3a"} map={panelTex} roughness={1} />
+              </mesh>
+              <mesh position={[side * (hw - 0.12), 4.0, z + 0.8]}>
+                <boxGeometry args={[0.18, 5.8, 0.12]} />
+                <meshStandardMaterial color="#6b4a2e" roughness={0.5} />
+              </mesh>
+              {i % 4 === 1 && (
+                <mesh position={[side * (hw - 0.25), 7.6, z]}>
+                  <boxGeometry args={[0.3, 0.7, 0.5]} />
+                  <meshStandardMaterial color="#0c0c10" roughness={0.6} />
+                </mesh>
+              )}
+              {i % 2 === 0 && (
+                <group position={[side * (hw - 0.2), 7.05, z]}>
+                  <mesh>
+                    <boxGeometry args={[0.08, 0.12, 0.34]} />
+                    <meshBasicMaterial color={SCONCE} toneMapped={false} />
+                  </mesh>
+                  <mesh
+                    position={[-side * 0.02, -1.2, 0]}
+                    rotation={[0, side > 0 ? -Math.PI / 2 : Math.PI / 2, 0]}
+                    material={sconceMat}
+                    raycast={noRaycast}
+                  >
+                    <planeGeometry args={[1.6, 2.4]} />
+                  </mesh>
+                </group>
+              )}
+            </group>
           ))}
         </group>
       ))}
-    </group>
-  );
-}
-
-function WallSconces({ width, depth }) {
-  const hw = width / 2 + 1.9;
-  const positions = [];
-  for (let i = 0; i < 4; i++) {
-    const z = depth * (0.2 + i * 0.2);
-    positions.push([-hw, 5, z]);
-    positions.push([hw, 5, z]);
-  }
-
-  return (
-    <group>
-      {positions.map((pos, i) => (
-        <group key={i} position={pos}>
-          <mesh>
-            <boxGeometry args={[0.12, 0.3, 0.1]} />
-            <meshBasicMaterial color="#221133" />
-          </mesh>
-          <mesh position={[pos[0] > 0 ? -0.1 : 0.1, 0, 0]}>
-            <sphereGeometry args={[0.04, 8, 8]} />
-            <meshBasicMaterial color="#ffaa66" toneMapped={false} />
-          </mesh>
-        </group>
-      ))}
+      <mesh position={[0, ROOM_H / 2, zStart]}>
+        <boxGeometry args={[hw * 2, ROOM_H, 0.1]} />
+        <meshStandardMaterial color="#050407" roughness={1} />
+      </mesh>
+      <mesh position={[0, ROOM_H / 2, zEnd]}>
+        <boxGeometry args={[hw * 2, ROOM_H, 0.1]} />
+        <meshStandardMaterial color="#0c0a12" roughness={1} />
+      </mesh>
+      <mesh position={[0, ROOM_H, zStart + len / 2]}>
+        <boxGeometry args={[hw * 2, 0.1, len]} />
+        <meshStandardMaterial color="#0a0910" roughness={1} />
+      </mesh>
     </group>
   );
 }
 
 function StarCeiling({ width, depth }) {
+  const ref = useRef();
   const geo = useMemo(() => {
     const positions = [];
-    const hw = width / 2 + 1;
-    for (let i = 0; i < 350; i++) {
-      positions.push(
-        (Math.random() - 0.5) * hw * 2,
-        13.2 + Math.random() * 0.6,
-        Math.random() * (depth + 4)
-      );
+    const hw = width / 2 + 1.5;
+    for (let i = 0; i < 420; i++) {
+      positions.push((Math.random() - 0.5) * hw * 2, ROOM_H - 0.08 - Math.random() * 0.1, Math.random() * (depth + 6));
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
     return g;
   }, [width, depth]);
 
+  useFrame(({ clock }) => {
+    if (ref.current) ref.current.material.opacity = 0.55 + Math.sin(clock.elapsedTime * 1.3) * 0.15;
+  });
+
   return (
-    <points geometry={geo}>
-      <pointsMaterial color="#aabbff" size={0.05} transparent opacity={0.5} sizeAttenuation toneMapped={false} />
+    <points ref={ref} geometry={geo} raycast={noRaycast}>
+      <pointsMaterial color={new THREE.Color(1.6, 1.6, 2)} size={0.05} transparent opacity={0.6} sizeAttenuation toneMapped={false} />
     </points>
   );
 }
 
-function Curtains({ width, colors }) {
-  const hw = width / 2;
-  const curtainFolds = useMemo(() => {
-    const folds = [];
-    const count = 12;
-    for (let i = 0; i < count; i++) {
-      folds.push({
-        y: 3.0,
-        height: 6.0 + Math.sin(i * 0.8) * 0.3,
-        z: 0.3 + Math.sin(i * 1.2) * 0.08,
-        width: 0.08 + Math.random() * 0.03,
-      });
-    }
-    return folds;
-  }, []);
+function wavyPlane(w, h, waves, amp) {
+  const g = new THREE.PlaneGeometry(w, h, Math.max(8, Math.round(waves * 8)), 1);
+  const pos = g.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    pos.setZ(i, Math.sin((x / w) * waves * Math.PI * 2) * amp);
+  }
+  g.computeVertexNormals();
+  return g;
+}
+
+function Curtains({ screenWidth }) {
+  const top = SCREEN_BOTTOM + SCREEN_H + 1.3;
+  const side = useMemo(() => wavyPlane(1.8, top, 5, 0.1), [top]);
+  const valance = useMemo(() => wavyPlane(screenWidth + 3.6, 1.3, (screenWidth + 3.6) / 0.5, 0.06), [screenWidth]);
+  const mat = useMemo(() => new THREE.MeshPhysicalMaterial({
+    color: "#5a0b14",
+    roughness: 0.85,
+    sheen: 1,
+    sheenColor: new THREE.Color("#ff5a6e"),
+    sheenRoughness: 0.45,
+    side: THREE.DoubleSide,
+  }), []);
 
   return (
     <group>
-      <mesh position={[-(hw + 0.2), 3.0, 0.3]}>
-        <boxGeometry args={[0.4, 6.0, 1.8]} />
-        <meshStandardMaterial color={colors.curtain} roughness={0.95} emissive={colors.curtain} emissiveIntensity={0.1} />
+      {[-1, 1].map((s) => (
+        <mesh key={s} geometry={side} material={mat} position={[s * (screenWidth / 2 + 0.9), top / 2, 0.15]} />
+      ))}
+      <mesh geometry={valance} material={mat} position={[0, top - 0.65, 0.3]} />
+    </group>
+  );
+}
+
+function Stage({ screenWidth }) {
+  const w = screenWidth + 2;
+  return (
+    <group>
+      <mesh position={[0, 0.3, 0.2]}>
+        <boxGeometry args={[w, 0.6, 1.2]} />
+        <meshStandardMaterial color="#231a17" roughness={0.55} />
       </mesh>
-      <mesh position={[(hw + 0.2), 3.0, 0.3]}>
-        <boxGeometry args={[0.4, 6.0, 1.8]} />
-        <meshStandardMaterial color={colors.curtain} roughness={0.95} emissive={colors.curtain} emissiveIntensity={0.1} />
-      </mesh>
-      <mesh position={[0, 5.8, 0.3]}>
-        <boxGeometry args={[width + 0.9, 0.5, 2.0]} />
-        <meshStandardMaterial color={colors.curtain} roughness={0.9} emissive={colors.curtain} emissiveIntensity={0.08} />
-      </mesh>
-      <mesh position={[0, 6.2, 0.3]}>
-        <boxGeometry args={[width + 1.4, 0.15, 2.2]} />
-        <meshStandardMaterial color="#1a0a10" roughness={0.3} metalness={0.6} />
+      <mesh position={[0, 0.58, 0.81]} raycast={noRaycast}>
+        <boxGeometry args={[w, 0.03, 0.03]} />
+        <meshBasicMaterial color={LED} toneMapped={false} />
       </mesh>
     </group>
   );
 }
 
-function ExitSigns({ width, depth, colors }) {
-  const hw = width / 2 + 1.8;
-
-  const tex = useMemo(() => {
-    const c = document.createElement("canvas");
-    c.width = 256;
-    c.height = 96;
-    const ctx = c.getContext("2d");
+function ExitSigns({ width, depth }) {
+  const hw = width / 2 + 1.85;
+  const tex = useMemo(() => canvasTexture(256, 96, (ctx) => {
     ctx.fillStyle = "#0a3318";
-    ctx.beginPath();
-    ctx.roundRect(4, 4, 248, 88, 6);
-    ctx.fill();
-    ctx.strokeStyle = "#33cc55";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.roundRect(8, 8, 240, 80, 4);
-    ctx.stroke();
-    ctx.fillStyle = "#44ff66";
-    ctx.font = "bold 52px system-ui, sans-serif";
+    ctx.fillRect(0, 0, 256, 96);
+    ctx.fillStyle = "#5dff7a";
+    ctx.font = "bold 56px system-ui, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText("EXIT", 128, 48);
-    return new THREE.CanvasTexture(c);
-  }, []);
+    ctx.fillText("EXIT", 128, 50);
+  }), []);
 
   return (
     <group>
       {[-1, 1].map((side) => (
-        <group key={side}>
-          <sprite position={[side * hw, 5.5, depth * 0.6]} scale={[0.9, 0.35, 1]}>
-            <spriteMaterial map={tex} transparent toneMapped={false} />
-          </sprite>
-        </group>
+        <mesh key={side} position={[side * hw, 3.2, depth + 3.5]} rotation={[0, side > 0 ? -Math.PI / 2 : Math.PI / 2, 0]}>
+          <planeGeometry args={[0.9, 0.34]} />
+          <meshBasicMaterial map={tex} color={new THREE.Color(1.8, 1.8, 1.8)} toneMapped={false} />
+        </mesh>
       ))}
     </group>
   );
 }
 
-function SteppedFloor({ rows: rowData, maxWidth, colors }) {
+function SteppedFloor({ rows: rowData, maxWidth, depth }) {
+  const stepW = maxWidth + 4;
+  const hw = stepW / 2;
+  const lastRi = rowData.length - 1;
+  const lastZ = (lastRi + 1) * ROW_DEPTH + 1.5;
+  const backStart = lastZ + ROW_DEPTH * 0.475;
+  const backEnd = depth + 6;
+  const frontStart = -0.4;
+  const frontEnd = 1.5 + ROW_DEPTH * 0.525;
+
+  const carpets = useMemo(() => {
+    const base = makeCarpet();
+    const make = (w, d) => {
+      const t = base.clone();
+      t.needsUpdate = true;
+      t.repeat.set(w / 2, d / 2);
+      return t;
+    };
+    return {
+      step: make(stepW, ROW_DEPTH),
+      back: make(stepW, backEnd - backStart),
+      front: make(stepW, frontEnd - frontStart),
+    };
+  }, [stepW, backStart, backEnd, frontEnd]);
+
+  const ledXs = (len) => {
+    const xs = [[-(hw - 1.0), 1.6], [hw - 1.0, 1.6]];
+    if (len > 6) xs.push([0, 1.1]);
+    return xs;
+  };
+
   return (
     <group>
+      <mesh position={[0, -0.02, (frontStart + frontEnd) / 2]}>
+        <boxGeometry args={[stepW, 0.04, frontEnd - frontStart]} />
+        <meshStandardMaterial map={carpets.front} roughness={0.95} />
+      </mesh>
+      <mesh position={[0, lastRi * ROW_RISE - 0.02, (backStart + backEnd) / 2]}>
+        <boxGeometry args={[stepW, 0.04, backEnd - backStart]} />
+        <meshStandardMaterial map={carpets.back} roughness={0.95} />
+      </mesh>
       {rowData.map((row, ri) => {
-        const len = row.seats.length;
-        const hasAisle = len > 6;
-        const leftCount = hasAisle ? Math.ceil(len / 2) : len;
-        const rightCount = hasAisle ? len - leftCount : 0;
-        const leftW = leftCount * (SEAT_W + SEAT_GAP);
-        const rightW = rightCount * (SEAT_W + SEAT_GAP);
-        const totalW = hasAisle ? leftW + AISLE_W + rightW : leftW;
-        const stepW = Math.max(totalW, maxWidth * 0.6) + 1.5;
         const z = (ri + 1) * ROW_DEPTH + 1.5;
         const y = ri * ROW_RISE;
-
+        const edge = z - ROW_DEPTH / 2;
         return (
           <group key={ri}>
-            <mesh position={[0, y - 0.02, z]} receiveShadow>
-              <boxGeometry args={[stepW, 0.04, ROW_DEPTH * 0.95]} />
-              <meshStandardMaterial color={colors.floor} roughness={0.95} />
+            <mesh position={[0, y - 0.02, z]}>
+              <boxGeometry args={[stepW, 0.04, ROW_DEPTH]} />
+              <meshStandardMaterial map={carpets.step} roughness={0.95} />
             </mesh>
             {ri > 0 && (
-              <mesh position={[0, y - ROW_RISE / 2, z - ROW_DEPTH * 0.47]}>
+              <mesh position={[0, y - ROW_RISE / 2, edge]}>
                 <boxGeometry args={[stepW, ROW_RISE, 0.04]} />
-                <meshStandardMaterial color={colors.stepFace} roughness={0.9} />
+                <meshStandardMaterial color="#0e0b16" roughness={0.9} />
               </mesh>
             )}
-            {ri > 0 && (
-              <mesh position={[0, y - ROW_RISE + 0.02, z - ROW_DEPTH * 0.44]}>
-                <boxGeometry args={[stepW * 0.92, 0.015, 0.015]} />
-                <meshBasicMaterial color={colors.aisleLed} toneMapped={false} />
+            {ledXs(row.seats.length).map(([x, w]) => (
+              <mesh key={x} position={[x, y + 0.005, edge + 0.03]} raycast={noRaycast}>
+                <boxGeometry args={[w, 0.035, 0.03]} />
+                <meshBasicMaterial color={LED} toneMapped={false} />
               </mesh>
-            )}
-            {hasAisle && (
-              <mesh position={[0, y - 0.01, z]}>
-                <boxGeometry args={[AISLE_W * 0.6, 0.015, ROW_DEPTH * 0.5]} />
-                <meshBasicMaterial color="#221133" toneMapped={false} opacity={0.3} transparent />
-              </mesh>
-            )}
+            ))}
           </group>
         );
       })}
-      <mesh position={[0, -0.04, 1]} receiveShadow>
-        <boxGeometry args={[maxWidth + 4, 0.04, 2.5]} />
-        <meshStandardMaterial color={colors.floor} roughness={0.95} />
-      </mesh>
     </group>
+  );
+}
+
+function HouseLights({ target, sconceMat, roomWidth, roomDepth }) {
+  const hemi = useRef();
+  const p1 = useRef();
+  const p2 = useRef();
+  const p3 = useRef();
+  const house = useRef(target);
+  const hw = roomWidth / 2 + 2;
+
+  useFrame((_, dt) => {
+    house.current = THREE.MathUtils.damp(house.current, target, 2.2, Math.min(dt, 0.1));
+    const h = house.current;
+    if (hemi.current) hemi.current.intensity = 0.22 + 0.85 * h;
+    if (p1.current) p1.current.intensity = 4 + 55 * h;
+    if (p2.current) p2.current.intensity = 4 + 55 * h;
+    if (p3.current) p3.current.intensity = 2 + 30 * h;
+    sconceMat.opacity = 0.18 + 0.55 * h;
+  });
+
+  return (
+    <>
+      <hemisphereLight ref={hemi} args={["#ffd9b0", "#1a1030", 0.8]} />
+      <ambientLight intensity={0.25} color="#8f7cc8" />
+      <pointLight ref={p1} position={[-(hw - 2), 6.5, roomDepth * 0.45]} color="#ffb070" distance={22} decay={1.6} />
+      <pointLight ref={p2} position={[hw - 2, 6.5, roomDepth * 0.45]} color="#ffb070" distance={22} decay={1.6} />
+      <pointLight ref={p3} position={[0, 8.5, roomDepth * 0.9]} color="#ffd0a0" distance={22} decay={1.6} />
+    </>
   );
 }
 
@@ -493,12 +606,13 @@ function Tooltip({ seat }) {
   );
 }
 
-const SCREEN_CENTER = new THREE.Vector3(0, 2.9, 0);
-const EYE_HEIGHT = 1.1;
+const SCREEN_CENTER = new THREE.Vector3(0, SCREEN_BOTTOM + SCREEN_H / 2, 0);
+const EYE_HEIGHT = 1.2;
 const { ACTION } = CameraControlsImpl;
 
-function CameraRig({ viewSeat, resetKey, roomWidth, roomDepth }) {
+function CameraRig({ viewSeat, resetKey, roomWidth, roomDepth, intro }) {
   const cc = useRef();
+  const camera = useThree((s) => s.camera);
   const token = useRef(0);
 
   const overview = useMemo(() => ({
@@ -533,7 +647,7 @@ function CameraRig({ viewSeat, resetKey, roomWidth, roomDepth }) {
     const hw = roomWidth / 2 + 2;
     c.setBoundary(new THREE.Box3(
       new THREE.Vector3(-(hw - 0.4), 0.5, 0.3),
-      new THREE.Vector3(hw - 0.4, 13.5, roomDepth + 5.5),
+      new THREE.Vector3(hw - 0.4, ROOM_H - 0.4, roomDepth + 5.5),
     ));
     c.boundaryEnclosesCamera = true;
     c.boundaryFriction = 0.2;
@@ -544,10 +658,15 @@ function CameraRig({ viewSeat, resetKey, roomWidth, roomDepth }) {
     c.mouseButtons.middle = ACTION.NONE;
     c.touches.three = ACTION.NONE;
     freeLimits(c);
-    c.setLookAt(0, 4, roomDepth + 5, 0, 3, 0, false);
-    c.setLookAt(...overview.pos.toArray(), ...overview.target.toArray(), true)
-      .then(() => applyOverviewLimits(c));
-  }, [roomWidth, roomDepth, overview, applyOverviewLimits]);
+    if (intro) {
+      c.setLookAt(0, 4, roomDepth + 5, 0, 3, 0, false);
+    } else {
+      const p = camera.position;
+      const d = new THREE.Vector3();
+      camera.getWorldDirection(d);
+      c.setLookAt(p.x, p.y, p.z, p.x + d.x * 2, p.y + d.y * 2, p.z + d.z * 2, false);
+    }
+  }, [roomWidth, roomDepth]);
 
   useEffect(() => {
     const c = cc.current;
@@ -587,9 +706,111 @@ function CameraRig({ viewSeat, resetKey, roomWidth, roomDepth }) {
   return <CameraControls ref={cc} makeDefault />;
 }
 
-function Scene({ seats, selectedSeats, onToggle, viewSeatId, onViewSeat, resetKey }) {
+const WALK_EYE = 1.6;
+const PLAYER_R = 0.17;
+const WALK_KEYS = ["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright", "shift"];
+
+function WalkController({ blocks, bounds, rowCount, start, joyRef }) {
+  const { camera, gl } = useThree();
+  const keys = useRef({});
+  const yaw = useRef(0);
+  const pitch = useRef(-0.08);
+  const pos = useRef(new THREE.Vector3(start.x, 0, start.z));
+  const eyeY = useRef(camera.position.y);
+
+  const floorY = useCallback((z) => {
+    const ri = Math.round((z - 1.5) / ROW_DEPTH - 1);
+    return Math.min(Math.max(ri, 0), rowCount - 1) * ROW_RISE;
+  }, [rowCount]);
+
+  const blocked = useCallback((x, z) => {
+    if (Math.abs(x) > bounds.xMax || z < bounds.zMin || z > bounds.zMax) return true;
+    for (const b of blocks) {
+      if (z + PLAYER_R < b.z0 || z - PLAYER_R > b.z1) continue;
+      for (const [x0, x1] of b.segs) {
+        if (x + PLAYER_R > x0 && x - PLAYER_R < x1) return true;
+      }
+    }
+    return false;
+  }, [blocks, bounds]);
+
+  useEffect(() => {
+    const el = gl.domElement;
+    let drag = null;
+    const down = (e) => {
+      const tag = e.target?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      const k = e.key.toLowerCase();
+      if (!WALK_KEYS.includes(k)) return;
+      keys.current[k] = true;
+      if (k.startsWith("arrow")) e.preventDefault();
+    };
+    const up = (e) => { keys.current[e.key.toLowerCase()] = false; };
+    const blur = () => { keys.current = {}; };
+    const pd = (e) => { drag = { x: e.clientX, y: e.clientY }; };
+    const pm = (e) => {
+      if (!drag) return;
+      yaw.current -= (e.clientX - drag.x) * 0.004;
+      pitch.current = THREE.MathUtils.clamp(pitch.current - (e.clientY - drag.y) * 0.004, -1.0, 0.9);
+      drag = { x: e.clientX, y: e.clientY };
+    };
+    const pu = () => { drag = null; };
+    window.addEventListener("keydown", down);
+    window.addEventListener("keyup", up);
+    window.addEventListener("blur", blur);
+    el.addEventListener("pointerdown", pd);
+    window.addEventListener("pointermove", pm);
+    window.addEventListener("pointerup", pu);
+    return () => {
+      window.removeEventListener("keydown", down);
+      window.removeEventListener("keyup", up);
+      window.removeEventListener("blur", blur);
+      el.removeEventListener("pointerdown", pd);
+      window.removeEventListener("pointermove", pm);
+      window.removeEventListener("pointerup", pu);
+    };
+  }, [gl]);
+
+  useFrame((_, rawDt) => {
+    const dt = Math.min(rawDt, 0.05);
+    const k = keys.current;
+    const j = joyRef.current;
+    let f = (k.w || k.arrowup ? 1 : 0) - (k.s || k.arrowdown ? 1 : 0) - (j ? j.y : 0);
+    let s = (k.d ? 1 : 0) - (k.a ? 1 : 0) + (j ? j.x : 0);
+    yaw.current += ((k.arrowleft ? 1 : 0) - (k.arrowright ? 1 : 0)) * 1.8 * dt;
+    const len = Math.hypot(f, s);
+    if (len > 1) { f /= len; s /= len; }
+    const step = (k.shift ? 4 : 2.2) * dt;
+    const sin = Math.sin(yaw.current);
+    const cos = Math.cos(yaw.current);
+    const dx = (-sin * f + cos * s) * step;
+    const dz = (-cos * f - sin * s) * step;
+    const p = pos.current;
+    if (!blocked(p.x + dx, p.z)) p.x += dx;
+    if (!blocked(p.x, p.z + dz)) p.z += dz;
+    eyeY.current = THREE.MathUtils.lerp(eyeY.current, floorY(p.z) + WALK_EYE, 1 - Math.exp(-dt * 8));
+    camera.position.set(p.x, eyeY.current, p.z);
+    camera.rotation.set(pitch.current, yaw.current, 0, "YXZ");
+  });
+
+  return null;
+}
+
+function Scene({ seats, selectedSeats, onToggle, viewSeatId, onViewSeat, resetKey, walking, joyRef }) {
+  const everWalked = useRef(false);
+  if (walking) everWalked.current = true;
   const [hovered, setHovered] = useState(null);
-  const colors = useMemo(() => getColors(), []);
+  const glowTex = useMemo(makeGlowTexture, []);
+  const sconceMat = useMemo(() => new THREE.MeshBasicMaterial({
+    map: glowTex,
+    color: "#ffb070",
+    transparent: true,
+    opacity: 0.5,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    toneMapped: false,
+  }), [glowTex]);
   const selIds = useMemo(() => new Set(selectedSeats.map((s) => s.id)), [selectedSeats]);
   const rows = useMemo(() => groupSeatsByRow(seats), [seats]);
   const maxLen = Math.max(...rows.map((r) => r.seats.length));
@@ -634,30 +855,56 @@ function Scene({ seats, selectedSeats, onToggle, viewSeatId, onViewSeat, resetKe
     [allSeats, viewSeatId],
   );
 
+  const walkData = useMemo(() => {
+    const step = SEAT_W + SEAT_GAP;
+    const byRow = new Map();
+    allSeats.forEach((s) => {
+      const list = byRow.get(s._pos[2]) || [];
+      list.push(s._pos[0]);
+      byRow.set(s._pos[2], list);
+    });
+    const blocks = [...byRow.entries()].map(([z, xs]) => {
+      xs.sort((a, b) => a - b);
+      const segs = [];
+      let from = xs[0];
+      for (let i = 1; i <= xs.length; i++) {
+        if (i === xs.length || xs[i] - xs[i - 1] > step + 0.1) {
+          segs.push([from - SEAT_W / 2 - 0.05, xs[i - 1] + SEAT_W / 2 + 0.05]);
+          from = xs[i];
+        }
+      }
+      return { z0: z - 0.28, z1: z + 0.36, segs };
+    });
+    const lastZ = rows.length * ROW_DEPTH + 1.5;
+    return {
+      blocks,
+      bounds: { xMax: roomWidth / 2 + 2 - 0.4, zMin: 1.2, zMax: roomDepth + 5.5 },
+      start: { x: 0, z: lastZ + 1.4 },
+    };
+  }, [allSeats, rows.length, roomWidth, roomDepth]);
+
   const hover = useCallback((s) => setHovered(s), []);
   const unhover = useCallback(() => setHovered(null), []);
 
   return (
     <>
-      <color attach="background" args={[colors.bg]} />
-      <fog attach="fog" args={[colors.fog, 18, 50]} />
+      <color attach="background" args={[COLORS.bg]} />
 
-      <ambientLight intensity={0.6} color="#9999cc" />
-      <hemisphereLight args={["#555577", colors.floor, 0.6]} />
-      <directionalLight position={[0, 13, 10]} intensity={1.5} color="#9999bb" castShadow />
+      <HouseLights
+        target={viewSeat ? HOUSE.seat : walking ? HOUSE.walk : HOUSE.overview}
+        sconceMat={sconceMat}
+        roomWidth={roomWidth}
+        roomDepth={roomDepth}
+      />
 
-      <pointLight position={[-roomWidth * 0.3, 7, roomDepth * 0.4]} intensity={4} color="#ffd8bb" distance={25} decay={1.5} />
-      <pointLight position={[roomWidth * 0.3, 7, roomDepth * 0.4]} intensity={4} color="#ffd8bb" distance={25} decay={1.5} />
-      <pointLight position={[0, 7, roomDepth * 0.8]} intensity={3} color="#8899cc" distance={25} decay={1.5} />
-
-      <Room width={roomWidth} depth={roomDepth} colors={colors} />
+      <Room width={roomWidth} depth={roomDepth} sconceMat={sconceMat} />
       <StarCeiling width={roomWidth} depth={roomDepth} />
-      <Curtains width={maxRowW + 1.5} colors={colors} />
-      <SteppedFloor rows={rows} maxWidth={maxRowW + 2} colors={colors} />
-      <ScreenPanel width={maxRowW + 1.5} colors={colors} />
-      <ExitSigns width={roomWidth} depth={roomDepth} colors={colors} />
-      <WallSconces width={roomWidth} depth={roomDepth} />
-      <ProjectorBeam depth={roomDepth} />
+      <Stage screenWidth={maxRowW + 1.5} />
+      <Curtains screenWidth={maxRowW + 1.5} />
+      <SteppedFloor rows={rows} maxWidth={maxRowW + 2} depth={roomDepth} />
+      <ScreenPanel width={maxRowW + 1.5} />
+      <ExitSigns width={roomWidth} depth={roomDepth} />
+      <ProjectorBeam depth={roomDepth} screenWidth={maxRowW + 1.5} />
 
       {allSeats.map((seat) => (
         <Seat
@@ -665,7 +912,6 @@ function Scene({ seats, selectedSeats, onToggle, viewSeatId, onViewSeat, resetKe
           seat={seat}
           selected={selIds.has(seat.id)}
           taken={!isFree(seat) && !selIds.has(seat.id)}
-          colors={colors}
           onToggle={toggle}
           onView={onViewSeat}
           onHover={hover}
@@ -673,7 +919,7 @@ function Scene({ seats, selectedSeats, onToggle, viewSeatId, onViewSeat, resetKe
         />
       ))}
 
-      {!viewSeat && rows.map((row, ri) => {
+      {!viewSeat && !walking && rows.map((row, ri) => {
         const len = row.seats.length;
         const hasAisle = len > 6;
         const leftCount = hasAisle ? Math.ceil(len / 2) : len;
@@ -704,15 +950,28 @@ function Scene({ seats, selectedSeats, onToggle, viewSeatId, onViewSeat, resetKe
       })}
 
       {!viewSeat && <Tooltip seat={hovered} />}
-      <CameraRig viewSeat={viewSeat} resetKey={resetKey} roomWidth={roomWidth} roomDepth={roomDepth} />
-
-      <EffectComposer>
-        <Bloom
-          intensity={1.2}
-          luminanceThreshold={0.35}
-          luminanceSmoothing={0.4}
-          mipmapBlur
+      {walking ? (
+        <WalkController
+          blocks={walkData.blocks}
+          bounds={walkData.bounds}
+          rowCount={rows.length}
+          start={walkData.start}
+          joyRef={joyRef}
         />
+      ) : (
+        <CameraRig
+          viewSeat={viewSeat}
+          resetKey={resetKey}
+          roomWidth={roomWidth}
+          roomDepth={roomDepth}
+          intro={!everWalked.current}
+        />
+      )}
+
+      <EffectComposer multisampling={4}>
+        <Bloom mipmapBlur intensity={0.85} luminanceThreshold={0.85} luminanceSmoothing={0.25} />
+        <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+        <Vignette offset={0.28} darkness={0.65} />
       </EffectComposer>
     </>
   );
@@ -762,7 +1021,7 @@ function MiniMap({ seats, selectedIds, viewSeatId, onPick }) {
       {layout.dots.map(({ seat, x, y }) => {
         const selected = selectedIds.has(seat.id);
         const free = isFree(seat);
-        const fill = selected ? "var(--accent, #eea23e)" : free ? "#c83030" : "#3a3450";
+        const fill = selected ? COLORS.selected : free ? COLORS.available : "#3a3450";
         return (
           <g key={seat.id}>
             <rect
@@ -797,14 +1056,66 @@ function MiniMap({ seats, selectedIds, viewSeatId, onPick }) {
   );
 }
 
+function Joystick({ joyRef }) {
+  const base = useRef(null);
+  const [knob, setKnob] = useState({ x: 0, y: 0 });
+  const move = (e) => {
+    const el = base.current;
+    if (!el || !el.hasPointerCapture(e.pointerId)) return;
+    const r = el.getBoundingClientRect();
+    let x = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
+    let y = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
+    const l = Math.hypot(x, y);
+    if (l > 1) { x /= l; y /= l; }
+    joyRef.current = { x, y };
+    setKnob({ x, y });
+  };
+  const start = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    base.current.setPointerCapture(e.pointerId);
+    move(e);
+  };
+  const end = () => {
+    joyRef.current = null;
+    setKnob({ x: 0, y: 0 });
+  };
+  return (
+    <div
+      ref={base}
+      className="cinema-3d-joystick"
+      onPointerDown={start}
+      onPointerMove={move}
+      onPointerUp={end}
+      onPointerCancel={end}
+      aria-label={t("Joystick")}
+    >
+      <span style={{ transform: `translate(${knob.x * 28}px, ${knob.y * 28}px)` }} />
+    </div>
+  );
+}
+
 function CinemaHall3D({ seats, selectedSeats, onToggle }) {
   const [showMap, setShowMap] = useState(() => typeof window === "undefined" || window.innerWidth > 600);
   const selectedIds = useMemo(() => new Set(selectedSeats.map((s) => s.id)), [selectedSeats]);
   const [viewSeatId, setViewSeatId] = useState(null);
+  const [walking, setWalking] = useState(false);
+  const [fullscreen, setFullscreen] = useState(false);
+  const joyRef = useRef(null);
+  const [coarse] = useState(() => typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches);
   const [resetKey, setResetKey] = useState(0);
   const resetView = useCallback(() => {
+    setWalking(false);
     setViewSeatId(null);
     setResetKey((k) => k + 1);
+  }, []);
+  const showSeat = useCallback((id) => {
+    setWalking(false);
+    setViewSeatId(id);
+  }, []);
+  const startWalk = useCallback(() => {
+    setViewSeatId(null);
+    setWalking(true);
   }, []);
   const lastSelected = selectedSeats[selectedSeats.length - 1] || null;
   const viewSeat = viewSeatId ? seats.find((s) => s.id === viewSeatId) : null;
@@ -813,57 +1124,89 @@ function CinemaHall3D({ seats, selectedSeats, onToggle }) {
     const selected = selectedIds.has(seat.id);
     if (!selected && !isFree(seat)) return;
     onToggle(seat);
-    if (!selected) setViewSeatId(seat.id);
-  }, [selectedIds, onToggle]);
+    if (!selected) showSeat(seat.id);
+  }, [selectedIds, onToggle, showSeat]);
 
   useEffect(() => {
     function onKey(e) {
       const tag = e.target?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || e.target?.isContentEditable) return;
-      if (e.key === "Escape" || e.key === "r" || e.key === "R") {
+      if (e.key === "Escape" && fullscreen && !viewSeatId && !walking) {
+        setFullscreen(false);
+      } else if (e.key === "Escape" || e.key === "r" || e.key === "R") {
         resetView();
       } else if ((e.key === "v" || e.key === "V") && lastSelected) {
-        setViewSeatId(lastSelected.id);
+        showSeat(lastSelected.id);
       }
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [lastSelected, resetView]);
+  }, [lastSelected, resetView, showSeat, fullscreen, viewSeatId, walking]);
+
+  useEffect(() => {
+    if (!fullscreen) return undefined;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = prev; };
+  }, [fullscreen]);
+
+  const total = selectedSeats.reduce((sum, s) => sum + Number(s.price || 0), 0);
+  const continueBooking = () => {
+    setFullscreen(false);
+    requestAnimationFrame(() => {
+      document.querySelector(".booking-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  };
 
   return (
-    <div className="scheme-box cinema-3d-box">
+    <div className={`scheme-box cinema-3d-box${fullscreen ? " is-fullscreen" : ""}`}>
       <div className="cinema-3d-toolbar">
         <span className="cinema-3d-hint">
-          {viewSeat
+          {walking
+            ? t("WASD or arrows to walk, drag to look around, click a seat to select · Esc to exit")
+            : viewSeat
             ? t("Drag to look around · Esc to return to the hall")
             : t("Drag to rotate, scroll to zoom. Click a seat to select, double-click to see the view from it")}
         </span>
       </div>
       <div className="cinema-3d-canvas">
         <div className="cinema-3d-overlay">
+          {walking && <span className="cinema-3d-badge">{t("Walking around the hall")}</span>}
           {viewSeat && (
             <span className="cinema-3d-badge">
               {t("View from")} {viewSeat.label} · {formatPrice(viewSeat.price)}
             </span>
           )}
           <div className="cinema-3d-actions">
-            {viewSeat ? (
+            {viewSeat || walking ? (
               <button type="button" onClick={resetView}>← {t("Back to hall")}</button>
             ) : (
               <button
                 type="button"
                 disabled={!lastSelected}
                 title={lastSelected ? "" : t("Select a seat first")}
-                onClick={() => lastSelected && setViewSeatId(lastSelected.id)}
+                onClick={() => lastSelected && showSeat(lastSelected.id)}
               >
                 {t("View from seat")}
               </button>
             )}
-            {!viewSeat && (
+            {!viewSeat && !walking && (
+              <button type="button" onClick={startWalk}>{t("Walk around")}</button>
+            )}
+            {!viewSeat && !walking && (
               <button type="button" onClick={resetView}>{t("Reset view")}</button>
             )}
+            <button
+              type="button"
+              aria-pressed={fullscreen}
+              title={fullscreen ? t("Exit full screen") : t("Full screen")}
+              onClick={() => setFullscreen((v) => !v)}
+            >
+              {fullscreen ? "✕" : "⛶"}
+            </button>
           </div>
         </div>
+        {walking && coarse && <Joystick joyRef={joyRef} />}
         <div className="cinema-3d-minimap">
           <button
             type="button"
@@ -878,25 +1221,66 @@ function CinemaHall3D({ seats, selectedSeats, onToggle }) {
           )}
         </div>
         <Canvas
-          shadows
+          dpr={[1, 1.6]}
           gl={{
             preserveDrawingBuffer: true,
-            antialias: true,
+            antialias: false,
             toneMapping: THREE.NoToneMapping,
           }}
-          camera={{ position: [0, 10, 18], fov: 54, near: 0.1, far: 80 }}
+          camera={{ position: [0, 10, 18], fov: 55, near: 0.05, far: 90 }}
         >
           <Scene
             seats={seats}
             selectedSeats={selectedSeats}
             onToggle={onToggle}
             viewSeatId={viewSeatId}
-            onViewSeat={setViewSeatId}
+            onViewSeat={showSeat}
             resetKey={resetKey}
+            walking={walking}
+            joyRef={joyRef}
           />
         </Canvas>
       </div>
-      <SeatLegend />
+      {fullscreen ? (
+        <aside className="cinema-3d-panel">
+          <h3>{t("Your seats")}</h3>
+          {selectedSeats.length === 0 ? (
+            <p className="muted small">{t("Click a seat in the hall to select it")}</p>
+          ) : (
+            <ul className="picked-seats">
+              {selectedSeats.map((s) => (
+                <li key={s.id} className="picked-seat">
+                  <span>{s.label}</span>
+                  <b>{formatPrice(s.price)}</b>
+                  <button
+                    type="button"
+                    className="icon-button picked-seat-remove"
+                    aria-label={t("Remove")}
+                    onClick={() => onToggle(s)}
+                  >
+                    ✕
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className="cinema-3d-total">
+            <span>{t("Total")}</span>
+            <b>{formatPrice(total)}</b>
+          </div>
+          <button
+            type="button"
+            className="cinema-3d-continue"
+            disabled={selectedSeats.length === 0}
+            onClick={continueBooking}
+          >
+            {t("Continue")}
+          </button>
+          <SeatLegend />
+        </aside>
+      ) : (
+        <SeatLegend />
+      )}
     </div>
   );
 }
