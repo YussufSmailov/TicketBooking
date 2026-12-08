@@ -43,7 +43,8 @@ public class SecurityConfig {
             "/api/sport/teams/**",
             "/api/sport/matches/**",
             "/api/users/**",
-            "/api/tickets/**"
+            "/api/tickets/**",
+            "/api/reports/**"
     };
 
     private static final String[] ALL_BOOKINGS_URLS = {

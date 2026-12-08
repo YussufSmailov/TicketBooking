@@ -17,6 +17,7 @@
   --header-bg: rgba(7, 6, 11, 0.72);
   --footer-bg: #050408;
   --accent: #f5c451;
+  --chart-bar: #c8902a;
   --accent-ink: #f7d27a;
   --on-accent: #1a1206;
   --velvet: #a3263a;
@@ -50,6 +51,7 @@
   --header-bg: rgba(236, 238, 243, 0.9);
   --footer-bg: #e3e5ec;
   --accent: #e0a92a;
+  --chart-bar: #a8740a;
   --accent-ink: #8a5a00;
   --on-accent: #1a1206;
   --velvet: #8c1426;
@@ -4836,4 +4838,234 @@ textarea {
 .ticket-check-invalid {
   background: var(--error-bg, transparent);
   color: var(--error-text);
+}
+
+/* Sales and revenue reports */
+.report-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.report-filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.report-presets {
+  display: flex;
+  gap: 6px;
+}
+
+.report-period {
+  color: var(--muted);
+  margin: 0 0 12px;
+}
+
+.report-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.report-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.report-tile span,
+.report-tile small {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.report-tile strong {
+  font-size: 22px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.report-block {
+  margin-bottom: 24px;
+  padding: 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.report-block h4 {
+  margin: 0 0 12px;
+}
+
+.report-block-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.report-chart-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 20px;
+  font-size: 13px;
+}
+
+.report-axis-label {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.report-tooltip {
+  color: var(--ink);
+  font-weight: 600;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.report-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 200px;
+  border-top: 1px dashed var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.report-bar {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  display: flex;
+  align-items: flex-end;
+  background: transparent;
+  border: 0;
+  cursor: default;
+}
+
+.report-bar:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+
+.report-bar-fill {
+  display: block;
+  width: 100%;
+  max-width: 28px;
+  margin: 0 auto;
+  background: var(--chart-bar);
+  border-radius: 4px 4px 0 0;
+}
+
+.report-bar-active .report-bar-fill {
+  filter: brightness(1.2);
+}
+
+.report-x-axis {
+  display: flex;
+  gap: 2px;
+  margin-top: 6px;
+}
+
+.report-x-axis span {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: visible;
+}
+
+.report-x-axis .report-x-last {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.report-categories {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.report-categories li {
+  display: grid;
+  grid-template-columns: 110px 1fr 220px;
+  align-items: center;
+  gap: 12px;
+}
+
+.report-category-name {
+  color: var(--ink);
+}
+
+.report-category-track {
+  height: 14px;
+  border-radius: 4px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.report-category-fill {
+  display: block;
+  height: 100%;
+  background: var(--chart-bar);
+  border-radius: 0 4px 4px 0;
+}
+
+.report-category-value {
+  text-align: right;
+  font-size: 13px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.report-table-wrap {
+  overflow-x: auto;
+}
+
+.report-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.report-table th,
+.report-table td {
+  padding: 8px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+
+.report-table th {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  .report-categories li {
+    grid-template-columns: 1fr auto;
+  }
+
+  .report-category-track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
 }

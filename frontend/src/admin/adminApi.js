@@ -1,5 +1,10 @@
 import { API_URL, request } from "../api";
 
+export function getSalesReport(from, to) {
+  const params = new URLSearchParams({ from, to });
+  return request(`${API_URL}/reports/sales?${params}`);
+}
+
 export function checkTicket(code) {
   return request(`${API_URL}/tickets/check`, { method: "POST", body: { code } });
 }
