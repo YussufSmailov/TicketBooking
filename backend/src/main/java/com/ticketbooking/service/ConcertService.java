@@ -167,7 +167,7 @@ public class ConcertService {
     @Transactional
     public List<ConcertBooking> createBookings(List<Long> seatIds, String userEmail) {
         SeatSelection.check(seatIds, maxSeats);
-        List<ConcertSeat> seats = seatRepository.findAllById(seatIds);
+        List<ConcertSeat> seats = seatRepository.findAllByIdForUpdate(seatIds);
         SeatSelection.checkAllFound(seatIds.size(), seats.size());
 
         Set<Long> events = new HashSet<>();

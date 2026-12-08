@@ -64,6 +64,16 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<Map<String, Object>> handleDatabaseRule(DataIntegrityViolationException e) {
+        String cause = String.valueOf(e.getMostSpecificCause().getMessage());
+        // Last line of defence if two requests still race past the row locks: the unique indexes reject the second one.
+        if (cause.contains("one_active") && cause.contains("booking_per_seat")) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(Map.of("message", "One of the selected seats is already taken, please refresh the seat map"));
+        }
+        if (cause.contains("payments_booking_id_key")) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(Map.of("message", "This booking is already paid or cancelled"));
+        }
         return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("message", "The operation violates database rules"));
     }
 }

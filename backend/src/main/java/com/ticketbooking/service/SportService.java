@@ -179,7 +179,7 @@ public class SportService {
     @Transactional
     public List<MatchBooking> createBookings(List<Long> seatIds, String userEmail) {
         SeatSelection.check(seatIds, maxSeats);
-        List<MatchSeat> seats = seatRepository.findAllById(seatIds);
+        List<MatchSeat> seats = seatRepository.findAllByIdForUpdate(seatIds);
         SeatSelection.checkAllFound(seatIds.size(), seats.size());
 
         Set<Long> events = new HashSet<>();

@@ -241,7 +241,7 @@ public class CinemaService {
     @Transactional
     public List<Booking> createBookings(List<Long> seatIds, String userEmail) {
         SeatSelection.check(seatIds, maxSeats);
-        List<Seat> seats = seatRepository.findAllById(seatIds);
+        List<Seat> seats = seatRepository.findAllByIdForUpdate(seatIds);
         SeatSelection.checkAllFound(seatIds.size(), seats.size());
 
         Set<Long> sessions = new HashSet<>();

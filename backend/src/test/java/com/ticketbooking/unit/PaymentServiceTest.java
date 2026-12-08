@@ -101,7 +101,7 @@ class PaymentServiceTest {
     @Test
     void cardEndingWith0000FailsAndReleasesSeat() {
         PaymentRequest request = newCardRequest("4000 0000 0002 0000");
-        when(bookingRepository.findById(100L)).thenReturn(Optional.of(booking));
+        when(bookingRepository.findByIdForUpdate(100L)).thenReturn(Optional.of(booking));
         when(userService.getByEmail("amina@gmail.com")).thenReturn(owner);
         when(cardService.findLast4ForPayment(owner, request)).thenReturn("0000");
 
@@ -118,7 +118,7 @@ class PaymentServiceTest {
     @Test
     void successfulPaymentConfirmsBookingAndBooksSeat() {
         PaymentRequest request = newCardRequest("4242 4242 4242 4242");
-        when(bookingRepository.findById(100L)).thenReturn(Optional.of(booking));
+        when(bookingRepository.findByIdForUpdate(100L)).thenReturn(Optional.of(booking));
         when(userService.getByEmail("amina@gmail.com")).thenReturn(owner);
         when(cardService.findLast4ForPayment(owner, request)).thenReturn("4242");
 
@@ -134,7 +134,7 @@ class PaymentServiceTest {
     void payingSomeoneElsesBookingThrows403() {
         User stranger = new User();
         stranger.setUserId(2L);
-        when(bookingRepository.findById(100L)).thenReturn(Optional.of(booking));
+        when(bookingRepository.findByIdForUpdate(100L)).thenReturn(Optional.of(booking));
         when(userService.getByEmail("arman@mail.kz")).thenReturn(stranger);
 
         ResponseStatusException error = assertThrows(ResponseStatusException.class,
@@ -147,7 +147,7 @@ class PaymentServiceTest {
     @Test
     void payingExpiredBookingThrows409() {
         booking.setBookingDate(LocalDateTime.now().minusMinutes(11));
-        when(bookingRepository.findById(100L)).thenReturn(Optional.of(booking));
+        when(bookingRepository.findByIdForUpdate(100L)).thenReturn(Optional.of(booking));
         when(userService.getByEmail("amina@gmail.com")).thenReturn(owner);
 
         ResponseStatusException error = assertThrows(ResponseStatusException.class,
@@ -168,7 +168,7 @@ class PaymentServiceTest {
         concertBooking.setStatus("Pending");
         concertBooking.setBookingDate(LocalDateTime.now());
         PaymentRequest request = new PaymentRequest(1L, null, false);
-        when(concertBookingRepository.findById(5L)).thenReturn(Optional.of(concertBooking));
+        when(concertBookingRepository.findByIdForUpdate(5L)).thenReturn(Optional.of(concertBooking));
         when(userService.getByEmail("amina@gmail.com")).thenReturn(owner);
         when(cardService.findLast4ForPayment(owner, request)).thenReturn("4242");
 

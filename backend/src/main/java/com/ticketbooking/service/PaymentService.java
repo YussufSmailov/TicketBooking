@@ -65,14 +65,17 @@ public class PaymentService {
         return !"0000".equals(last4);
     }
 
+    @Transactional
     public PaymentResult payCinemaBooking(Long bookingId, String userEmail, PaymentRequest request) {
         return payCinemaBookings(List.of(bookingId), userEmail, request);
     }
 
+    @Transactional
     public PaymentResult payConcertBooking(Long bookingId, String userEmail, PaymentRequest request) {
         return payConcertBookings(List.of(bookingId), userEmail, request);
     }
 
+    @Transactional
     public PaymentResult payMatchBooking(Long bookingId, String userEmail, PaymentRequest request) {
         return payMatchBookings(List.of(bookingId), userEmail, request);
     }
@@ -83,7 +86,7 @@ public class PaymentService {
         User user = userService.getByEmail(userEmail);
         List<Booking> bookings = new ArrayList<>();
         for (Long id : ids) {
-            Booking booking = bookingRepository.findById(id)
+            Booking booking = bookingRepository.findByIdForUpdate(id)
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Booking not found"));
             checkCanPay(booking.getUser(), user, booking.getStatus(), booking.getBookingDate());
             bookings.add(booking);
@@ -122,7 +125,7 @@ public class PaymentService {
         User user = userService.getByEmail(userEmail);
         List<ConcertBooking> bookings = new ArrayList<>();
         for (Long id : ids) {
-            ConcertBooking booking = concertBookingRepository.findById(id)
+            ConcertBooking booking = concertBookingRepository.findByIdForUpdate(id)
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Booking not found"));
             checkCanPay(booking.getUser(), user, booking.getStatus(), booking.getBookingDate());
             bookings.add(booking);
@@ -161,7 +164,7 @@ public class PaymentService {
         User user = userService.getByEmail(userEmail);
         List<MatchBooking> bookings = new ArrayList<>();
         for (Long id : ids) {
-            MatchBooking booking = matchBookingRepository.findById(id)
+            MatchBooking booking = matchBookingRepository.findByIdForUpdate(id)
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Booking not found"));
             checkCanPay(booking.getUser(), user, booking.getStatus(), booking.getBookingDate());
             bookings.add(booking);
@@ -205,6 +208,8 @@ public class PaymentService {
         if (ids.contains(null)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid booking number");
         }
+        // Bookings are locked in id order, so two payments for the same bookings cannot deadlock.
+        ids.sort(null);
         return ids;
     }
 
