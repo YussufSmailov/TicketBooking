@@ -23,7 +23,7 @@ function AdminPage() {
             className={item.id === tab ? "tab tab-active" : "tab"}
             onClick={() => setTab(item.id)}
           >
-            {item.name}
+            {t(item.name)}
           </button>
         ))}
       </nav>

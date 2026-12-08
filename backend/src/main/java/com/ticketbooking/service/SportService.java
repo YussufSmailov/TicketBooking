@@ -77,7 +77,7 @@ public class SportService {
             Team home = match.getHomeTeam();
             Team away = match.getAwayTeam();
             if (!TextSearch.matches(filter.q(), home.getName(), away.getName(), home.getCity(), away.getCity(),
-                    home.getStadium(), match.getTournament(), match.getRoundName(), match.getDescription())) continue;
+                    home.getStadium(), away.getStadium(), match.getTournament(), match.getRoundName(), match.getDescription())) continue;
             if (filter.teamId() != null && !filter.teamId().equals(home.getTeamId()) && !filter.teamId().equals(away.getTeamId())) continue;
             if (filter.minRating() != null && (match.getRating() == null || match.getRating() < filter.minRating())) continue;
             if (filter.dateTo() != null && match.getMatchDate().isAfter(filter.dateTo())) continue;

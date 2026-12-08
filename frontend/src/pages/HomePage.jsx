@@ -7,7 +7,7 @@ import Carousel from "../components/Carousel";
 import StatusMessage from "../components/StatusMessage";
 import { cardLink } from "../components/EventCard";
 import { MoodTiles } from "../components/MoodPicker";
-import { t, translateSubtitle } from "../i18n";
+import { t, translateSubtitle, translateTitle } from "../i18n";
 
 const sectionTitles = {
   premieres: "Premieres",
@@ -27,7 +27,7 @@ function Showcase({ cards }) {
       <div key={card.id} className="showcase-backdrop" style={{ "--hero-image": image }} aria-hidden="true"></div>
       <div key={`body-${card.id}`} className="showcase-body">
         <span className="hero-badge">{t("Premiere")}</span>
-        <h2 className="showcase-title">{card.title}</h2>
+        <h2 className="showcase-title">{translateTitle(card.title)}</h2>
         <p className="showcase-meta">{translateSubtitle(card.subtitle)}</p>
         {card.date && (
           <p className="showcase-meta">
@@ -52,10 +52,10 @@ function Showcase({ cards }) {
                 type="button"
                 className={i === index ? "picker-thumb picker-thumb-active" : "picker-thumb"}
                 aria-pressed={i === index}
-                aria-label={item.title}
+                aria-label={translateTitle(item.title)}
                 onClick={() => setIndex(i)}
               >
-                {item.posterUrl ? <img src={item.posterUrl} alt="" loading="lazy" /> : <span>{item.title.slice(0, 1)}</span>}
+                {item.posterUrl ? <img src={item.posterUrl} alt="" loading="lazy" /> : <span>{translateTitle(item.title).slice(0, 1)}</span>}
               </button>
             </li>
           ))}

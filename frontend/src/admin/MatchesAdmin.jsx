@@ -3,7 +3,7 @@ import FieldError from "../components/FieldError";
 import SeatGroupForm from "./SeatGroupForm";
 import { addMatchSeats, deleteMatch, getMatches, getTeams, saveMatch } from "./adminApi";
 import { todayString } from "../validation";
-import { t } from "../i18n";
+import { t, translateContent } from "../i18n";
 
 const sectors = ["West", "East", "North", "South", "VIP"];
 
@@ -97,7 +97,7 @@ function MatchesAdmin() {
           {t("Home team")}
           <select value={form.homeTeamId} onChange={(e) => changeField("homeTeamId", e.target.value)} required>
             <option value="">{t("Choose a team")}</option>
-            {teams.map((team) => <option key={team.teamId} value={team.teamId}>{team.name}</option>)}
+            {teams.map((team) => <option key={team.teamId} value={team.teamId}>{translateContent(team.name)}</option>)}
           </select>
           <FieldError message={fieldErrors.homeTeamId} />
         </label>
@@ -105,7 +105,7 @@ function MatchesAdmin() {
           {t("Away team")}
           <select value={form.awayTeamId} onChange={(e) => changeField("awayTeamId", e.target.value)} required>
             <option value="">{t("Choose a team")}</option>
-            {teams.map((team) => <option key={team.teamId} value={team.teamId}>{team.name}</option>)}
+            {teams.map((team) => <option key={team.teamId} value={team.teamId}>{translateContent(team.name)}</option>)}
           </select>
           <FieldError message={fieldErrors.awayTeamId} />
         </label>
@@ -152,7 +152,7 @@ function MatchesAdmin() {
       <ul className="admin-list">
         {matches.map((match) => (
           <li key={match.matchId}>
-            <span>{match.homeTeam.name} — {match.awayTeam.name}, {match.matchDate} {match.matchTime.slice(0, 5)}</span>
+            <span>{translateContent(match.homeTeam.name)} — {translateContent(match.awayTeam.name)}, {match.matchDate} {match.matchTime.slice(0, 5)}</span>
             <span className="admin-buttons">
               <button className="secondary-button" onClick={() => setSeatsMatchId(match.matchId)}>{t("Seats")}</button>
               <button className="secondary-button" onClick={() => startEdit(match)}>{t("Edit")}</button>

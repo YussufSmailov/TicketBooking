@@ -582,7 +582,11 @@ const kk = {
   "Click a seat in the hall to select it": "Таңдау үшін залдағы орынды басыңыз",
   "Remove": "Алып тастау",
   "Total": "Барлығы",
-  "Continue": "Жалғастыру"
+  "Continue": "Жалғастыру",
+  "3D Cinema Hall Demo": "3D кино залының демосы",
+  "Mock data: {n} seats available.": "Демо-деректер: {n} бос орын.",
+  "Selected: {n}": "Таңдалғаны: {n}",
+  "Pop, Hip-hop, Estrada...": "Поп, хип-хоп, эстрада..."
 };
 
 export default kk;

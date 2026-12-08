@@ -8,7 +8,7 @@ import Poster from "../components/Poster";
 import Reviews from "../components/Reviews";
 import FavouriteButton from "../components/FavouriteButton";
 import { RatingBadge } from "../components/Stars";
-import { t, translateSubtitle } from "../i18n";
+import { t, translateContent, translateTitle } from "../i18n";
 
 function groupByDate(sessions) {
   const days = [];
@@ -40,15 +40,15 @@ function MoviePage() {
     <section className="event-page">
       <Link className="back-button" to="/cinema">{t("All movies")}</Link>
       <div className="event-header" style={{ "--backdrop": details.posterUrl ? `url("${details.posterUrl}")` : "none" }}>
-        <Poster url={details.posterUrl} title={movie.data.title} className="event-poster" />
+        <Poster url={details.posterUrl} title={translateTitle(movie.data.title)} className="event-poster" />
         <div className="event-header-info">
           {details.premiere && <span className="hero-badge">{t("Premiere")}</span>}
-          <h2>{movie.data.title}</h2>
+          <h2>{translateTitle(movie.data.title)}</h2>
           <p className="muted">
-            {details.genre ? `${t(details.genre)}, ` : ""}{formatDuration(movie.data.durationMin)}, {movie.data.ageRating}
+            {details.genre ? `${translateContent(details.genre)}, ` : ""}{formatDuration(movie.data.durationMin)}, {movie.data.ageRating}
           </p>
           <div className="event-actions">
-            <FavouriteButton type="movie" id={movie.data.movieId} title={movie.data.title} withText />
+            <FavouriteButton type="movie" id={movie.data.movieId} title={translateTitle(movie.data.title)} withText />
           </div>
           <RatingBadge
             rating={summary ? summary.average : movie.data.rating}
@@ -56,7 +56,7 @@ function MoviePage() {
             href="#reviews"
           />
           {details.releaseDate && <p className="muted">{t("In cinemas from {date}", { date: formatDate(details.releaseDate) })}</p>}
-          {details.description && <p className="event-description">{details.description}</p>}
+          {details.description && <p className="event-description">{translateContent(details.description)}</p>}
         </div>
       </div>
 

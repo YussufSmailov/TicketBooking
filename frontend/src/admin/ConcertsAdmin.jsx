@@ -3,7 +3,7 @@ import FieldError from "../components/FieldError";
 import SeatGroupForm from "./SeatGroupForm";
 import { addConcertSeats, deleteConcert, getConcerts, saveConcert } from "./adminApi";
 import { todayString } from "../validation";
-import { t } from "../i18n";
+import { t, translateContent } from "../i18n";
 
 const zones = ["Fan zone", "VIP", "Tribune"];
 
@@ -122,7 +122,7 @@ function ConcertsAdmin() {
         </label>
         <label>
           {t("Genre")}
-          <input value={form.genre} maxLength={50} placeholder="Pop, Hip-hop, Estrada..." onChange={(e) => changeField("genre", e.target.value)} />
+          <input value={form.genre} maxLength={50} placeholder={t("Pop, Hip-hop, Estrada...")} onChange={(e) => changeField("genre", e.target.value)} />
           <FieldError message={fieldErrors.genre} />
         </label>
         <label>
@@ -148,7 +148,7 @@ function ConcertsAdmin() {
       <ul className="admin-list">
         {concerts.map((concert) => (
           <li key={concert.concertId}>
-            <span>{concert.artist} — {concert.title}, {concert.city}, {concert.concertDate}</span>
+            <span>{translateContent(concert.artist)} — {translateContent(concert.title)}, {translateContent(concert.city)}, {concert.concertDate}</span>
             <span className="admin-buttons">
               <button className="secondary-button" onClick={() => setSeatsConcertId(concert.concertId)}>{t("Seats")}</button>
               <button className="secondary-button" onClick={() => startEdit(concert)}>{t("Edit")}</button>

@@ -1,8 +1,26 @@
 import { clearSession, getToken } from "./auth";
 import { parseSeatNumber, seatLabel } from "./seats";
-import { t } from "./i18n";
+import { t, setContentTranslations } from "./i18n";
 
 export const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8080/api";
+
+let contentRequest;
+
+function loadContentTranslations() {
+  if (!contentRequest) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 5000);
+    contentRequest = fetch(`${API_URL}/translations`, { signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) throw new Error("Could not load translations");
+        return response.json();
+      })
+      .then(setContentTranslations)
+      .catch(() => { contentRequest = undefined; })
+      .finally(() => clearTimeout(timer));
+  }
+  return contentRequest;
+}
 
 function toSeat(seatId, zone, seatNumber, price, status) {
   const place = parseSeatNumber(seatNumber);
@@ -87,6 +105,7 @@ export async function request(url, options = {}) {
   }
 
   const text = await response.text();
+  await loadContentTranslations();
   return text ? JSON.parse(text) : null;
 }
 

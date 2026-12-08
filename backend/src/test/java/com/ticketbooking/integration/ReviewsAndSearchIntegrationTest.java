@@ -151,6 +151,24 @@ class ReviewsAndSearchIntegrationTest extends IntegrationTestSupport {
         mockMvc.perform(get("/api/search").param("q", "a")).andExpect(status().isBadRequest());
     }
 
+    @Test
+    void localizedCatalogueIsPublicAndSearchUsesAllLanguages() throws Exception {
+        JsonNode translations = getJson(get("/api/translations"));
+        assertThat(translations.get("Spider-Man: Brand New Day").get("kk").asText())
+                .isEqualTo("Өрмекші адам: Жаңа күн");
+
+        for (String query : List.of("Spider-Man", "Человек-паук", "Өрмекші адам")) {
+            List<JsonNode> results = list(getJson(get("/api/search").param("q", query)));
+            assertThat(results).extracting(card -> card.get("title").asText())
+                    .contains("Spider-Man: Brand New Day");
+        }
+        List<JsonNode> concerts = list(getJson(get("/api/concert/concerts").param("q", "Димаш Құдайберген")));
+        assertThat(concerts).extracting(concert -> concert.get("artist").asText())
+                .contains("Dimash Qudaibergen");
+        List<JsonNode> matches = list(getJson(get("/api/sport/matches").param("q", "Қайрат Астана")));
+        assertThat(matches).isNotEmpty();
+    }
+
     private void buyMovieTicket(String token, Long movieId) throws Exception {
         Long sessionId = getJson(get("/api/cinema/movies/" + movieId + "/sessions")).get(0).get("sessionId").asLong();
         Long seatId = list(getJson(get("/api/cinema/sessions/" + sessionId + "/seats"))).stream()

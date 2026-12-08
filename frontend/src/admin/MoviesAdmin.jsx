@@ -3,7 +3,7 @@ import FieldError from "../components/FieldError";
 import SeatGroupForm from "./SeatGroupForm";
 import { addSessionSeats, createSession, deleteMovie, deleteSession, getMovies, getSessions, saveMovie } from "./adminApi";
 import { todayString } from "../validation";
-import { t } from "../i18n";
+import { t, translateTitle } from "../i18n";
 
 const ageRatings = ["0+", "6+", "12+", "14+", "16+", "18+", "21+"];
 
@@ -173,7 +173,7 @@ function MoviesAdmin() {
       <ul className="admin-list">
         {movies.map((movie) => (
           <li key={movie.movieId}>
-            <span>{movie.title}, {movie.durationMin} min, {movie.ageRating}</span>
+            <span>{translateTitle(movie.title)}, {movie.durationMin} {t("min")}, {movie.ageRating}</span>
             <span className="admin-buttons">
               <button className="secondary-button" onClick={() => startEdit(movie)}>{t("Edit")}</button>
               <button className="danger-button" onClick={() => removeMovie(movie.movieId)}>{t("Delete")}</button>
@@ -188,7 +188,7 @@ function MoviesAdmin() {
           {t("Movie")}
           <select value={sessionForm.movieId} onChange={(e) => setSessionForm({ ...sessionForm, movieId: e.target.value })} required>
             <option value="">{t("Choose a movie")}</option>
-            {movies.map((movie) => <option key={movie.movieId} value={movie.movieId}>{movie.title}</option>)}
+            {movies.map((movie) => <option key={movie.movieId} value={movie.movieId}>{translateTitle(movie.title)}</option>)}
           </select>
           <FieldError message={sessionErrors.movieId} />
         </label>
@@ -213,7 +213,7 @@ function MoviesAdmin() {
       <ul className="admin-list">
         {sessions.map((session) => (
           <li key={session.sessionId}>
-            <span>{session.movie.title}: {session.sessionDate} {session.sessionTime.slice(0, 5)}, hall {session.hallNumber}</span>
+            <span>{translateTitle(session.movie.title)}: {session.sessionDate} {session.sessionTime.slice(0, 5)}, {t("hall {n}", { n: session.hallNumber })}</span>
             <span className="admin-buttons">
               <button className="secondary-button" onClick={() => setSeatsSessionId(session.sessionId)}>{t("Seats")}</button>
               <button className="danger-button" onClick={() => removeSession(session.sessionId)}>{t("Delete")}</button>

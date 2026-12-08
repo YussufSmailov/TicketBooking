@@ -5,7 +5,7 @@ import { formatDate, formatTime } from "../format";
 import StatusMessage from "../components/StatusMessage";
 import SeatBooking from "../components/SeatBooking";
 import SessionTimes from "../components/SessionTimes";
-import { t } from "../i18n";
+import { t, translateTitle } from "../i18n";
 
 function SessionPage() {
   const { id } = useParams();
@@ -18,7 +18,7 @@ function SessionPage() {
   return (
     <section className="event-page">
       <Link className="back-button" to={`/movies/${session.movie.movieId}`}>{t("Back to movie")}</Link>
-      <h2>{session.movie.title}</h2>
+      <h2>{translateTitle(session.movie.title)}</h2>
       <p className="muted">
         {t("{date} at {time}, hall {n}", { date: formatDate(session.sessionDate), time: formatTime(session.sessionTime), n: session.hallNumber })}
       </p>

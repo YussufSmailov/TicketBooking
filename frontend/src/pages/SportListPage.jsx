@@ -5,14 +5,14 @@ import { todayString } from "../validation";
 import StatusMessage from "../components/StatusMessage";
 import EventCard from "../components/EventCard";
 import FilterBar, { ratingOptions } from "../components/FilterBar";
-import { t, translateSubtitle } from "../i18n";
+import { t, translateSubtitle, translateContent } from "../i18n";
 
 function matchCard(match) {
   return {
     type: "match",
     id: match.matchId,
     title: `${match.homeTeam.name} — ${match.awayTeam.name}`,
-    subtitle: `${match.roundName ? `${translateSubtitle(match.roundName)} · ` : ""}${match.homeTeam.stadium}`,
+    subtitle: `${match.roundName ? `${translateSubtitle(match.roundName)} · ` : ""}${translateContent(match.homeTeam.stadium)}`,
     posterUrl: match.posterUrl,
     homeLogoUrl: match.homeTeam.logoUrl,
     awayLogoUrl: match.awayTeam.logoUrl,
@@ -42,7 +42,7 @@ function SportListPage() {
     {
       name: "team", label: "Team", options: [
         { value: "", label: "All teams" },
-        ...teamOptions.map((team) => ({ value: String(team.teamId), label: `${team.name} (${t(team.city)})` }))
+        ...teamOptions.map((team) => ({ value: String(team.teamId), label: `${translateContent(team.name)} (${translateContent(team.city)})` }))
       ]
     },
     { name: "rating", label: "Rating", options: ratingOptions },

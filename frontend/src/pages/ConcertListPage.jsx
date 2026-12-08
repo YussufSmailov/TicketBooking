@@ -6,7 +6,7 @@ import { todayString } from "../validation";
 import StatusMessage from "../components/StatusMessage";
 import EventCard from "../components/EventCard";
 import FilterBar, { ratingOptions } from "../components/FilterBar";
-import { t } from "../i18n";
+import { t, translateContent } from "../i18n";
 
 const lengths = {
   short: { minDuration: "", maxDuration: 120 },
@@ -19,7 +19,7 @@ function concertCard(concert) {
     type: "concert",
     id: concert.concertId,
     title: concert.artist,
-    subtitle: `${t(concert.title)} · ${concert.venue}, ${t(concert.city)}${duration}`,
+    subtitle: `${translateContent(concert.title)} · ${translateContent(concert.venue)}, ${translateContent(concert.city)}${duration}`,
     posterUrl: concert.posterUrl,
     date: concert.concertDate,
     time: concert.concertTime,

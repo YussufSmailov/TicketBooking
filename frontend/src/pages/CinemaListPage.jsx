@@ -8,7 +8,7 @@ import EventCard from "../components/EventCard";
 import FilterBar, { ratingOptions } from "../components/FilterBar";
 import { MoodChips } from "../components/MoodPicker";
 import { findMood } from "../moods";
-import { t, translateSubtitle } from "../i18n";
+import { t, translateSubtitle, translateTitle, getLang } from "../i18n";
 
 const lengths = {
   short: { minDuration: "", maxDuration: 105 },
@@ -56,7 +56,9 @@ function CinemaListPage() {
     date: filters.date,
     sort: filters.sort
   }), [key]);
-  const movies = data || [];
+  const movies = filters.sort === "title"
+    ? [...(data || [])].sort((a, b) => translateTitle(a.title).localeCompare(translateTitle(b.title), getLang()))
+    : data || [];
 
   const genres = [...new Set((allMovies.data || []).map((movie) => movie.details && movie.details.genre).filter(Boolean))].sort();
   const fields = [

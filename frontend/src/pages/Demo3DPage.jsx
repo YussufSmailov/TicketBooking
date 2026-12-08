@@ -1,6 +1,8 @@
-import { useState, lazy, Suspense } from "react";
+import { useState, useMemo, lazy, Suspense } from "react";
 import StatusMessage from "../components/StatusMessage";
-import SeatLegend from "../components/SeatLegend";
+import { t } from "../i18n";
+import { seatLabel } from "../seats";
+import { formatPrice } from "../format";
 
 const Venue3D = lazy(() => import("../components/Venue3D"));
 
@@ -20,7 +22,6 @@ function generateMockSeats() {
         number: s,
         price: prices[r],
         status: taken ? "Booked" : "Available",
-        label: `Row ${r + 1}, seat ${s}`,
       });
     }
   }
@@ -31,6 +32,7 @@ const MOCK_SEATS = generateMockSeats();
 
 function Demo3DPage() {
   const [selectedSeats, setSelectedSeats] = useState([]);
+  const seats = useMemo(() => MOCK_SEATS.map((seat) => ({ ...seat, label: seatLabel(null, `${seat.row}-${seat.number}`) })), []);
 
   function toggleSeat(seat) {
     setSelectedSeats((current) => {
@@ -44,27 +46,27 @@ function Demo3DPage() {
 
   return (
     <section className="event-page">
-      <h2>3D Cinema Hall Demo</h2>
+      <h2>{t("3D Cinema Hall Demo")}</h2>
       <p className="muted small">
-        Mock data — {MOCK_SEATS.filter((s) => s.status === "Available").length} seats available.
-        {selectedSeats.length > 0 && ` Selected: ${selectedSeats.length}`}
+        {t("Mock data: {n} seats available.", { n: seats.filter((s) => s.status === "Available").length })}
+        {selectedSeats.length > 0 && ` ${t("Selected: {n}", { n: selectedSeats.length })}`}
       </p>
       <Suspense fallback={<StatusMessage loading={true} skeleton="block" />}>
-        <Venue3D venue="cinema" seats={MOCK_SEATS} selectedSeats={selectedSeats} onToggle={toggleSeat} />
+        <Venue3D venue="cinema" seats={seats} selectedSeats={selectedSeats} onToggle={toggleSeat} />
       </Suspense>
       {selectedSeats.length > 0 && (
         <div className="booking-form" style={{ marginTop: 16 }}>
-          <h3>Selected seats</h3>
+          <h3>{t("Selected seats")}</h3>
           <ul className="picked-seats">
             {selectedSeats.map((s) => (
               <li key={s.id} className="picked-seat">
                 <span>{s.label}</span>
-                <b>{s.price} ₸</b>
-                <button type="button" className="icon-button picked-seat-remove" onClick={() => toggleSeat(s)}>✕</button>
+                <b>{formatPrice(s.price)}</b>
+                <button type="button" className="icon-button picked-seat-remove" onClick={() => toggleSeat(s)} aria-label={t("Remove")}>✕</button>
               </li>
             ))}
           </ul>
-          <p><b>Total: {selectedSeats.reduce((sum, s) => sum + s.price, 0)} ₸</b></p>
+          <p><b>{t("Total")}: {formatPrice(selectedSeats.reduce((sum, s) => sum + s.price, 0))}</b></p>
         </div>
       )}
     </section>

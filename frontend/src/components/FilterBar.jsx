@@ -1,6 +1,6 @@
 import { useDebouncedText } from "../useFilters";
 import { plural } from "../format";
-import { t } from "../i18n";
+import { t, translateContent } from "../i18n";
 
 function FilterBar({ filters, setFilter, reset, active, searchPlaceholder, fields, count, loading }) {
   const [text, setText] = useDebouncedText(filters.q, (value) => setFilter("q", value));
@@ -30,7 +30,7 @@ function FilterBar({ filters, setFilter, reset, active, searchPlaceholder, field
             ) : (
               <select value={filters[field.name]} onChange={(event) => setFilter(field.name, event.target.value)}>
                 {field.options.map((option) => (
-                  <option key={option.value} value={option.value}>{t(option.label)}</option>
+                  <option key={option.value} value={option.value}>{translateContent(option.label)}</option>
                 ))}
               </select>
             )}

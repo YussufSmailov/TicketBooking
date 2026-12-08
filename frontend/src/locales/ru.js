@@ -582,7 +582,11 @@ const ru = {
   "Click a seat in the hall to select it": "Нажмите на место в зале, чтобы выбрать его",
   "Remove": "Убрать",
   "Total": "Итого",
-  "Continue": "Продолжить"
+  "Continue": "Продолжить",
+  "3D Cinema Hall Demo": "Демо 3D-кинозала",
+  "Mock data: {n} seats available.": "Демо-данные: доступно мест — {n}.",
+  "Selected: {n}": "Выбрано: {n}",
+  "Pop, Hip-hop, Estrada...": "Поп, хип-хоп, эстрада..."
 };
 
 export default ru;

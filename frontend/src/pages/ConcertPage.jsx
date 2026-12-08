@@ -9,7 +9,7 @@ import Poster from "../components/Poster";
 import Reviews from "../components/Reviews";
 import FavouriteButton from "../components/FavouriteButton";
 import { RatingBadge } from "../components/Stars";
-import { t, translateSubtitle } from "../i18n";
+import { t, translateContent, translateTitle } from "../i18n";
 
 function ConcertPage() {
   const { id } = useParams();
@@ -24,23 +24,23 @@ function ConcertPage() {
     <section className="event-page">
       <Link className="back-button" to="/concerts">{t("All concerts")}</Link>
       <div className="event-header" style={{ "--backdrop": concert.posterUrl ? `url("${concert.posterUrl}")` : "none" }}>
-        <Poster url={concert.posterUrl} title={concert.artist} className="event-poster" />
+        <Poster url={concert.posterUrl} title={translateTitle(concert.artist)} className="event-poster" />
         <div className="event-header-info">
-          <h2>{concert.artist}</h2>
-          <p className="muted">{t(concert.title)}{concert.genre ? ` · ${t(concert.genre)}` : ""}</p>
+          <h2>{translateTitle(concert.artist)}</h2>
+          <p className="muted">{translateContent(concert.title)}{concert.genre ? ` · ${translateContent(concert.genre)}` : ""}</p>
           <p className="muted">
-            {concert.venue}, {t(concert.city)}, {t("{date} at {time}", { date: formatDate(concert.concertDate), time: formatTime(concert.concertTime) })}
+            {translateContent(concert.venue)}, {translateContent(concert.city)}, {t("{date} at {time}", { date: formatDate(concert.concertDate), time: formatTime(concert.concertTime) })}
             {concert.durationMin ? ` · ${formatDuration(concert.durationMin)}` : ""}
           </p>
           <div className="event-actions">
-            <FavouriteButton type="concert" id={concert.concertId} title={concert.artist} withText />
+            <FavouriteButton type="concert" id={concert.concertId} title={translateTitle(concert.artist)} withText />
           </div>
           <RatingBadge
             rating={summary ? summary.average : concert.rating}
             count={summary ? summary.count : concert.reviewCount}
             href="#reviews"
           />
-          {concert.description && <p className="event-description">{concert.description}</p>}
+          {concert.description && <p className="event-description">{translateContent(concert.description)}</p>}
         </div>
       </div>
       <SeatBooking key={id} category="concert" eventId={concert.concertId} />

@@ -1,8 +1,9 @@
-import ru from "./locales/ru";
-import kk from "./locales/kk";
+import ru from "./locales/ru.js";
+import kk from "./locales/kk.js";
 
 const LANG_KEY = "ticket-booking-lang";
 const dictionaries = { ru, kk };
+let contentTranslations = new Map();
 
 export const LANGUAGES = [
   { code: "en", short: "EN", name: "English" },
@@ -85,21 +86,40 @@ export function pluralWord(count, forms) {
 }
 
 export function numberLocale() {
-  return current === "en" ? "en-US" : "ru-RU";
+  return current === "en" ? "en-US" : current === "kk" ? "kk-KZ" : "ru-RU";
+}
+
+export function setContentTranslations(data) {
+  contentTranslations = new Map(Object.entries(data || {}));
+}
+
+export function translateContent(text) {
+  if (text === null || text === undefined) return "";
+  return contentTranslations.get(text)?.[current] || t(text);
+}
+
+export function translateTitle(text) {
+  if (!text) return "";
+  const translated = translateContent(text);
+  if (translated !== text) return translated;
+  return text.split(" — ").map(translateContent).join(" — ");
 }
 
 export function translateSubtitle(text) {
   if (!text) return "";
+  const translated = translateContent(text);
+  if (translated !== text) return translated;
   return text
-    .split(", ")
+    .split(/(, | · )/)
     .map((part) => {
+      if (part === ", " || part === " · ") return part;
       const minutes = part.match(/^(\d+) min$/);
       if (minutes) return `${minutes[1]} ${t("min")}`;
       const hall = part.match(/^Hall (\d+)$/);
       if (hall) return t("Hall {n}", { n: hall[1] });
       const round = part.match(/^Round (\d+)$/);
       if (round) return t("Round {n}", { n: round[1] });
-      return t(part);
+      return translateContent(part);
     })
-    .join(", ");
+    .join("");
 }

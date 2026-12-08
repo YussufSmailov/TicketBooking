@@ -6,7 +6,7 @@ import { cancelMyBooking, getMyBookings } from "../api";
 import { useData } from "../useData";
 import { formatDate, formatPrice, formatTime } from "../format";
 import { seatLabel } from "../seats";
-import { t, translateSubtitle } from "../i18n";
+import { t, translateSubtitle, translateTitle } from "../i18n";
 
 const typeNames = { cinema: "Movie", concert: "Concert", sport: "KPL match" };
 
@@ -80,13 +80,13 @@ function MyTickets() {
     setPayingTicket({
       type: ticket.type,
       bookingIds: group.map((item) => item.bookingId),
-      lines: group.map((item) => `${item.eventTitle}, ${seatLabel(item.zone, item.seatNumber)}`),
+      lines: group.map((item) => `${translateTitle(item.eventTitle)}, ${seatLabel(item.zone, item.seatNumber)}`),
       total: group.reduce((sum, item) => sum + Number(item.price), 0)
     });
   }
 
   async function handleCancel(ticket) {
-    if (!window.confirm(t("Cancel the booking for \"{title}\"?", { title: ticket.eventTitle }))) {
+    if (!window.confirm(t("Cancel the booking for \"{title}\"?", { title: translateTitle(ticket.eventTitle) }))) {
       return;
     }
     setActionError("");
@@ -138,7 +138,7 @@ function MyTickets() {
           <li key={`${ticket.type}-${ticket.bookingId}`} className={`ticket ticket-${ticket.status.toLowerCase()}`}>
             <div className="ticket-main">
               <span className="ticket-type">{t(typeNames[ticket.type])}</span>
-              <Link to={eventLink(ticket)} className="ticket-title">{ticket.eventTitle}</Link>
+              <Link to={eventLink(ticket)} className="ticket-title">{translateTitle(ticket.eventTitle)}</Link>
               <span className="muted">
                 {t("{date} at {time}", { date: formatDate(ticket.eventDate), time: formatTime(ticket.eventTime) })}, {translateSubtitle(ticket.place)}
               </span>

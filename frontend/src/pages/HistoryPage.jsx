@@ -8,7 +8,7 @@ import Poster from "../components/Poster";
 import { Stars } from "../components/Stars";
 import { formatDay, formatMonthYear, formatPrice, formatTime, plural } from "../format";
 import { seatLabel } from "../seats";
-import { t, translateSubtitle } from "../i18n";
+import { t, translateSubtitle, translateContent, translateTitle } from "../i18n";
 
 const kinds = [
   { id: "all", label: "Everything" },
@@ -34,7 +34,7 @@ function seatText(seat) {
 
 function JourneyTicket({ event }) {
   const day = formatDay(event.date);
-  const teams = event.type === "match" ? event.title.split(" — ") : [];
+  const teams = event.type === "match" ? translateTitle(event.title).split(" — ") : [];
   return (
     <article className={`journey-ticket journey-${event.type}`}>
       <Link to={eventLink(event)} className="journey-media" tabIndex={-1} aria-hidden="true">
@@ -47,14 +47,14 @@ function JourneyTicket({ event }) {
             backgroundUrl={event.posterUrl}
           />
         ) : (
-          <Poster url={event.posterUrl} title={event.title} />
+          <Poster url={event.posterUrl} title={translateTitle(event.title)} />
         )}
       </Link>
       <div className="journey-main">
         <span className="journey-type">{t(typeNames[event.type])}</span>
-        <h3><Link to={eventLink(event)}>{event.title}</Link></h3>
+        <h3><Link to={eventLink(event)}>{translateTitle(event.title)}</Link></h3>
         {event.subtitle && <p className="journey-sub">{translateSubtitle(event.subtitle)}</p>}
-        <p className="journey-place">{translateSubtitle(event.place)}{event.city ? `, ${t(event.city)}` : ""}</p>
+        <p className="journey-place">{translateSubtitle(event.place)}{event.city ? `, ${translateContent(event.city)}` : ""}</p>
         <p className="journey-seats">{event.seats.map(seatText).join("; ")}</p>
         <div className="journey-foot">
           <span className="journey-spent">{formatPrice(event.spent)}</span>

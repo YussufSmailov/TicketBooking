@@ -9,7 +9,7 @@ import MatchPoster from "../components/MatchPoster";
 import Reviews from "../components/Reviews";
 import FavouriteButton from "../components/FavouriteButton";
 import { RatingBadge } from "../components/Stars";
-import { t, translateSubtitle } from "../i18n";
+import { t, translateSubtitle, translateContent, translateTitle } from "../i18n";
 
 function MatchPage() {
   const { id } = useParams();
@@ -25,28 +25,28 @@ function MatchPage() {
       <Link className="back-button" to="/sport">{t("All matches")}</Link>
       <div className="event-header event-header-match" style={{ "--backdrop": match.posterUrl ? `url("${match.posterUrl}")` : "none" }}>
         <MatchPoster
-          homeName={match.homeTeam.name}
-          awayName={match.awayTeam.name}
+          homeName={translateContent(match.homeTeam.name)}
+          awayName={translateContent(match.awayTeam.name)}
           homeLogoUrl={match.homeTeam.logoUrl}
           awayLogoUrl={match.awayTeam.logoUrl}
           backgroundUrl={match.posterUrl}
           className="event-poster"
         />
         <div className="event-header-info">
-          <h2>{match.homeTeam.name} — {match.awayTeam.name}</h2>
-          <p className="muted">{t(match.tournament)}{match.roundName ? `, ${translateSubtitle(match.roundName)}` : ""}</p>
+          <h2>{translateContent(match.homeTeam.name)} — {translateContent(match.awayTeam.name)}</h2>
+          <p className="muted">{translateContent(match.tournament)}{match.roundName ? `, ${translateSubtitle(match.roundName)}` : ""}</p>
           <p className="muted">
-            {match.homeTeam.stadium}, {t("{date} at {time}", { date: formatDate(match.matchDate), time: formatTime(match.matchTime) })}
+            {translateContent(match.homeTeam.stadium)}, {t("{date} at {time}", { date: formatDate(match.matchDate), time: formatTime(match.matchTime) })}
           </p>
           <div className="event-actions">
-            <FavouriteButton type="match" id={match.matchId} title={`${match.homeTeam.name} — ${match.awayTeam.name}`} withText />
+            <FavouriteButton type="match" id={match.matchId} title={translateTitle(`${match.homeTeam.name} — ${match.awayTeam.name}`)} withText />
           </div>
           <RatingBadge
             rating={summary ? summary.average : match.rating}
             count={summary ? summary.count : match.reviewCount}
             href="#reviews"
           />
-          {match.description && <p className="event-description">{match.description}</p>}
+          {match.description && <p className="event-description">{translateContent(match.description)}</p>}
         </div>
       </div>
       <SeatBooking key={id} category="sport" eventId={match.matchId} />

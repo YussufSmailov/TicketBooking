@@ -3,7 +3,7 @@ import Poster from "./Poster";
 import MatchPoster from "./MatchPoster";
 import FavouriteButton from "./FavouriteButton";
 import { formatDate, formatPrice, formatRating, formatTime } from "../format";
-import { t, translateSubtitle } from "../i18n";
+import { t, translateSubtitle, translateTitle } from "../i18n";
 
 export function cardLink(card) {
   if (card.type === "movie") return `/movies/${card.id}`;
@@ -13,7 +13,7 @@ export function cardLink(card) {
 
 function EventCard({ card }) {
   const isMatch = card.type === "match" && (card.homeLogoUrl || card.awayLogoUrl);
-  const teams = isMatch ? card.title.split(" — ") : [];
+  const teams = isMatch ? translateTitle(card.title).split(" — ") : [];
   const hasRating = card.rating !== null && card.rating !== undefined && card.reviewCount > 0;
 
   return (
@@ -29,7 +29,7 @@ function EventCard({ card }) {
               backgroundUrl={card.posterUrl}
             />
           ) : (
-            <Poster url={card.posterUrl} title={card.title} />
+            <Poster url={card.posterUrl} title={translateTitle(card.title)} />
           )}
           {hasRating && (
             <span className="card-rating" aria-label={t("Rating {rating} out of 5", { rating: formatRating(card.rating) })}>
@@ -38,7 +38,7 @@ function EventCard({ card }) {
           )}
         </div>
         <div className="event-card-body">
-          <b className="event-card-title">{card.title}</b>
+          <b className="event-card-title">{translateTitle(card.title)}</b>
           {card.subtitle && <span className="muted small">{translateSubtitle(card.subtitle)}</span>}
           {card.date && (
             <span className="small">{formatDate(card.date)}{card.time ? `, ${formatTime(card.time)}` : ""}</span>
@@ -48,7 +48,7 @@ function EventCard({ card }) {
           )}
         </div>
       </Link>
-      <FavouriteButton type={card.type} id={card.id} title={card.title} className="card-favourite" />
+      <FavouriteButton type={card.type} id={card.id} title={translateTitle(card.title)} className="card-favourite" />
     </div>
   );
 }
