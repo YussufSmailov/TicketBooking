@@ -18,6 +18,8 @@ public record MyTicket(
         BigDecimal price,
         String status,
         LocalDateTime bookingDate,
-        String ticketNumber
+        String ticketNumber,
+        String qrCode,
+        LocalDateTime ticketUsedAt
 ) {
 }

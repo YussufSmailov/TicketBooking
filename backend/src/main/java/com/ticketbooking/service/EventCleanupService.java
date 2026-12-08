@@ -28,30 +28,30 @@ public class EventCleanupService {
 
     @Transactional
     public void removeMovieShowtimes(Long movieId) {
-        removeSeats("payments", "bookings", "seats", CINEMA_SEATS_OF_MOVIE, movieId,
+        removeSeats("cinema", "payments", "bookings", "seats", CINEMA_SEATS_OF_MOVIE, movieId,
                 "This movie already has bookings, so it cannot be deleted");
         jdbc.update("DELETE FROM sessions WHERE movie_id = ?", movieId);
     }
 
     @Transactional
     public void removeSessionSeats(Long sessionId) {
-        removeSeats("payments", "bookings", "seats", CINEMA_SEATS_OF_SESSION, sessionId,
+        removeSeats("cinema", "payments", "bookings", "seats", CINEMA_SEATS_OF_SESSION, sessionId,
                 "This showtime already has bookings, so it cannot be deleted");
     }
 
     @Transactional
     public void removeConcertSeats(Long concertId) {
-        removeSeats("concert_payments", "concert_bookings", "concert_seats", CONCERT_SEATS, concertId,
+        removeSeats("concert", "concert_payments", "concert_bookings", "concert_seats", CONCERT_SEATS, concertId,
                 "This concert already has bookings, so it cannot be deleted");
     }
 
     @Transactional
     public void removeMatchSeats(Long matchId) {
-        removeSeats("match_payments", "match_bookings", "match_seats", MATCH_SEATS, matchId,
+        removeSeats("sport", "match_payments", "match_bookings", "match_seats", MATCH_SEATS, matchId,
                 "This match already has bookings, so it cannot be deleted");
     }
 
-    private void removeSeats(String payments, String bookings, String seats,
+    private void removeSeats(String type, String payments, String bookings, String seats,
                              String seatIds, Long id, String refusal) {
         Integer active = jdbc.queryForObject("SELECT COUNT(*) FROM " + bookings
                 + " WHERE status <> 'Cancelled' AND seat_id IN (" + seatIds + ")", Integer.class, id);
@@ -60,6 +60,8 @@ public class EventCleanupService {
         }
         jdbc.update("DELETE FROM " + payments + " WHERE booking_id IN (SELECT booking_id FROM " + bookings
                 + " WHERE seat_id IN (" + seatIds + "))", id);
+        jdbc.update("DELETE FROM ticket_codes WHERE event_type = ? AND booking_id IN (SELECT booking_id FROM " + bookings
+                + " WHERE seat_id IN (" + seatIds + "))", type, id);
         jdbc.update("DELETE FROM " + bookings + " WHERE seat_id IN (" + seatIds + ")", id);
         jdbc.update("DELETE FROM " + seats + " WHERE seat_id IN (" + seatIds + ")", id);
     }

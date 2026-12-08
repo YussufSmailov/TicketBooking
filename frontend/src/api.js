@@ -100,6 +100,7 @@ export async function request(url, options = {}) {
     error.status = response.status;
     error.code = data.error || null;
     error.email = data.email || null;
+    error.data = data;
     error.fieldErrors = Object.fromEntries(Object.entries(data.errors || {}).map(([key, value]) => [key, t(value)]));
     throw error;
   }

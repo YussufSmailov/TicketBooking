@@ -5,6 +5,7 @@ import com.ticketbooking.entity.ConcertSeat;
 import com.ticketbooking.entity.User;
 import com.ticketbooking.repository.*;
 import com.ticketbooking.service.MyBookingsService;
+import com.ticketbooking.service.TicketCodeService;
 import com.ticketbooking.service.UserService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -40,6 +41,9 @@ class MyBookingsServiceTest {
     private MatchSeatRepository matchSeatRepository;
     @Mock
     private UserService userService;
+
+    @Mock
+    private TicketCodeService ticketCodeService;
 
     @InjectMocks
     private MyBookingsService myBookingsService;

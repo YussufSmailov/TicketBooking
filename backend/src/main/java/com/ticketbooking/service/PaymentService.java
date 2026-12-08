@@ -30,6 +30,7 @@ public class PaymentService {
     private final MatchPaymentRepository matchPaymentRepository;
     private final CardService cardService;
     private final UserService userService;
+    private final TicketCodeService ticketCodeService;
 
     @Value("${app.booking.reservation-minutes:10}")
     private long reservationMinutes = 10;
@@ -47,7 +48,8 @@ public class PaymentService {
                           MatchSeatRepository matchSeatRepository,
                           MatchPaymentRepository matchPaymentRepository,
                           CardService cardService,
-                          UserService userService) {
+                          UserService userService,
+                          TicketCodeService ticketCodeService) {
         this.bookingRepository = bookingRepository;
         this.seatRepository = seatRepository;
         this.paymentRepository = paymentRepository;
@@ -59,6 +61,7 @@ public class PaymentService {
         this.matchPaymentRepository = matchPaymentRepository;
         this.cardService = cardService;
         this.userService = userService;
+        this.ticketCodeService = ticketCodeService;
     }
 
     public static boolean isApproved(String last4) {
@@ -115,6 +118,7 @@ public class PaymentService {
 
         if (approved) {
             saveCardIfAsked(user, request);
+            ids.forEach(id -> ticketCodeService.getOrCreate("cinema", id));
         }
         return buildResult("cinema", ids, total, paymentStatus);
     }
@@ -154,6 +158,7 @@ public class PaymentService {
 
         if (approved) {
             saveCardIfAsked(user, request);
+            ids.forEach(id -> ticketCodeService.getOrCreate("concert", id));
         }
         return buildResult("concert", ids, total, paymentStatus);
     }
@@ -193,6 +198,7 @@ public class PaymentService {
 
         if (approved) {
             saveCardIfAsked(user, request);
+            ids.forEach(id -> ticketCodeService.getOrCreate("sport", id));
         }
         return buildResult("sport", ids, total, paymentStatus);
     }

@@ -40,12 +40,15 @@ public class SessionUserCleanup {
         try {
             Integer removed = transaction.execute(status -> {
                 for (List<String> tables : List.of(
-                        List.of("payments", "bookings", "seats"),
-                        List.of("concert_payments", "concert_bookings", "concert_seats"),
-                        List.of("match_payments", "match_bookings", "match_seats"))) {
+                        List.of("payments", "bookings", "seats", "cinema"),
+                        List.of("concert_payments", "concert_bookings", "concert_seats", "concert"),
+                        List.of("match_payments", "match_bookings", "match_seats", "sport"))) {
                     String payments = tables.get(0);
                     String bookings = tables.get(1);
                     String seats = tables.get(2);
+                    String ticketType = tables.get(3);
+                    jdbc.update("DELETE FROM ticket_codes WHERE event_type = ? AND booking_id IN (SELECT booking_id FROM "
+                            + bookings + " WHERE user_id IN (" + OTHER_USERS + "))", ticketType, adminEmail, demoUserEmail);
                     jdbc.update("DELETE FROM " + payments + " WHERE booking_id IN (SELECT booking_id FROM " + bookings
                             + " WHERE user_id IN (" + OTHER_USERS + "))", adminEmail, demoUserEmail);
                     jdbc.update("UPDATE " + seats + " SET status = 'Available' WHERE seat_id IN (SELECT seat_id FROM "

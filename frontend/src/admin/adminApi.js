@@ -1,5 +1,9 @@
 import { API_URL, request } from "../api";
 
+export function checkTicket(code) {
+  return request(`${API_URL}/tickets/check`, { method: "POST", body: { code } });
+}
+
 export function getMovies() {
   return request(`${API_URL}/cinema/movies`);
 }

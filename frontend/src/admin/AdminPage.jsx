@@ -2,12 +2,14 @@ import { useState } from "react";
 import MoviesAdmin from "./MoviesAdmin";
 import ConcertsAdmin from "./ConcertsAdmin";
 import MatchesAdmin from "./MatchesAdmin";
+import TicketCheckAdmin from "./TicketCheckAdmin";
 import { t } from "../i18n";
 
 const adminTabs = [
   { id: "movies", name: "Movies" },
   { id: "concerts", name: "Concerts" },
-  { id: "matches", name: "Matches" }
+  { id: "matches", name: "Matches" },
+  { id: "tickets", name: "Ticket check" }
 ];
 
 function AdminPage() {
@@ -30,6 +32,7 @@ function AdminPage() {
       {tab === "movies" && <MoviesAdmin />}
       {tab === "concerts" && <ConcertsAdmin />}
       {tab === "matches" && <MatchesAdmin />}
+      {tab === "tickets" && <TicketCheckAdmin />}
     </section>
   );
 }

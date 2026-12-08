@@ -38,6 +38,7 @@ public class ProdDatabaseInitializer implements InitializingBean {
 
         if (hasTables && !resetRequested) {
             log.info("Database already exists, schema.sql and data.sql are skipped");
+            addTicketCodesTable();
             return;
         }
 
@@ -48,11 +49,19 @@ public class ProdDatabaseInitializer implements InitializingBean {
                 new ClassPathResource("schema.sql"), new ClassPathResource("data.sql"));
         populator.setSqlScriptEncoding("UTF-8");
         populator.execute(dataSource);
+        addTicketCodesTable();
 
         if (!resetToken.isEmpty()) {
             jdbc.update("INSERT INTO app_meta (meta_key, meta_value) VALUES ('reset_token', ?) "
                     + "ON CONFLICT (meta_key) DO UPDATE SET meta_value = EXCLUDED.meta_value", resetToken);
         }
+    }
+
+    /** ticket_codes.sql uses CREATE TABLE IF NOT EXISTS, so it is safe to run on every start. */
+    private void addTicketCodesTable() {
+        ResourceDatabasePopulator populator = new ResourceDatabasePopulator(new ClassPathResource("ticket_codes.sql"));
+        populator.setSqlScriptEncoding("UTF-8");
+        populator.execute(dataSource);
     }
 
     private String storedToken(JdbcTemplate jdbc) {

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import StatusMessage from "./StatusMessage";
 import PaymentModal from "./PaymentModal";
+import TicketQr from "./TicketQr";
 import { cancelMyBooking, getMyBookings } from "../api";
 import { useData } from "../useData";
 import { formatDate, formatPrice, formatTime } from "../format";
@@ -148,6 +149,9 @@ function MyTickets() {
               <span className={`status-badge status-${ticket.status.toLowerCase()}`}>{t(statusNames[ticket.status])}</span>
               {ticket.ticketNumber && (
                 <span className="ticket-number" aria-label={t("E-ticket number")}>{t("No.")} {ticket.ticketNumber}</span>
+              )}
+              {ticket.status === "Confirmed" && ticket.qrCode && (
+                <TicketQr code={ticket.qrCode} usedAt={ticket.ticketUsedAt} />
               )}
               {ticket.status === "Confirmed" && ticket.ticketNumber && (
                 <div className="ticket-copy">

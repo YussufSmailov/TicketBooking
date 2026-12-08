@@ -12,6 +12,7 @@ import com.ticketbooking.entity.User;
 import com.ticketbooking.repository.*;
 import com.ticketbooking.service.CardService;
 import com.ticketbooking.service.PaymentService;
+import com.ticketbooking.service.TicketCodeService;
 import com.ticketbooking.service.UserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -59,6 +60,9 @@ class PaymentServiceTest {
     private CardService cardService;
     @Mock
     private UserService userService;
+
+    @Mock
+    private TicketCodeService ticketCodeService;
 
     @InjectMocks
     private PaymentService paymentService;
