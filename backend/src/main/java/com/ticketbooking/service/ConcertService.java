@@ -33,6 +33,7 @@ public class ConcertService {
     private final UserService userService;
     private final ReviewService reviewService;
     private final FavouriteService favouriteService;
+    private final EventCleanupService eventCleanupService;
 
     @Value("${app.booking.max-seats:6}")
     private int maxSeats = 6;
@@ -42,13 +43,15 @@ public class ConcertService {
                           ConcertBookingRepository bookingRepository,
                           UserService userService,
                           ReviewService reviewService,
-                          FavouriteService favouriteService) {
+                          FavouriteService favouriteService,
+                          EventCleanupService eventCleanupService) {
         this.concertRepository = concertRepository;
         this.seatRepository = seatRepository;
         this.bookingRepository = bookingRepository;
         this.userService = userService;
         this.reviewService = reviewService;
         this.favouriteService = favouriteService;
+        this.eventCleanupService = eventCleanupService;
     }
 
     public List<Concert> getAllConcerts() {
@@ -120,6 +123,7 @@ public class ConcertService {
     @Transactional
     public void deleteConcert(Long id) {
         Concert concert = getConcertById(id);
+        eventCleanupService.removeConcertSeats(id);
         reviewService.deleteReviewsOf("concert", id);
         favouriteService.deleteFavouritesOf("concert", id);
         concertRepository.delete(concert);

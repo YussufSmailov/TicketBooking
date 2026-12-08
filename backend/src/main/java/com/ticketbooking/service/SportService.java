@@ -36,6 +36,7 @@ public class SportService {
     private final UserService userService;
     private final ReviewService reviewService;
     private final FavouriteService favouriteService;
+    private final EventCleanupService eventCleanupService;
 
     @Value("${app.booking.max-seats:6}")
     private int maxSeats = 6;
@@ -46,7 +47,8 @@ public class SportService {
                         MatchBookingRepository bookingRepository,
                         UserService userService,
                         ReviewService reviewService,
-                        FavouriteService favouriteService) {
+                        FavouriteService favouriteService,
+                        EventCleanupService eventCleanupService) {
         this.teamRepository = teamRepository;
         this.matchRepository = matchRepository;
         this.seatRepository = seatRepository;
@@ -54,6 +56,7 @@ public class SportService {
         this.userService = userService;
         this.reviewService = reviewService;
         this.favouriteService = favouriteService;
+        this.eventCleanupService = eventCleanupService;
     }
 
     public List<Team> getAllTeams() {
@@ -132,6 +135,7 @@ public class SportService {
     @Transactional
     public void deleteMatch(Long id) {
         FootballMatch match = getMatchById(id);
+        eventCleanupService.removeMatchSeats(id);
         reviewService.deleteReviewsOf("match", id);
         favouriteService.deleteFavouritesOf("match", id);
         matchRepository.delete(match);
