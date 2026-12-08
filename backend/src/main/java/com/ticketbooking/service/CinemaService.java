@@ -31,6 +31,7 @@ public class CinemaService {
     private final UserService userService;
     private final ReviewService reviewService;
     private final FavouriteService favouriteService;
+    private final EventCleanupService eventCleanupService;
 
     @Value("${app.booking.max-seats:6}")
     private int maxSeats = 6;
@@ -41,7 +42,8 @@ public class CinemaService {
                          BookingRepository bookingRepository,
                          UserService userService,
                          ReviewService reviewService,
-                         FavouriteService favouriteService) {
+                         FavouriteService favouriteService,
+                         EventCleanupService eventCleanupService) {
         this.movieRepository = movieRepository;
         this.sessionRepository = sessionRepository;
         this.seatRepository = seatRepository;
@@ -49,6 +51,7 @@ public class CinemaService {
         this.userService = userService;
         this.reviewService = reviewService;
         this.favouriteService = favouriteService;
+        this.eventCleanupService = eventCleanupService;
     }
 
     public List<Movie> getAllMovies() {
@@ -153,6 +156,7 @@ public class CinemaService {
     @Transactional
     public void deleteMovie(Long id) {
         Movie movie = getMovieById(id);
+        eventCleanupService.removeMovieShowtimes(id);
         reviewService.deleteReviewsOf("movie", id);
         favouriteService.deleteFavouritesOf("movie", id);
         movieRepository.delete(movie);
@@ -194,8 +198,10 @@ public class CinemaService {
         session.setHallNumber(request.hallNumber());
     }
 
+    @Transactional
     public void deleteSession(Long id) {
         MovieSession session = getSessionById(id);
+        eventCleanupService.removeSessionSeats(id);
         sessionRepository.delete(session);
     }
 
